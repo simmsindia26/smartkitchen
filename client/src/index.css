@@ -1,0 +1,81 @@
+/* index.css */
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: 38 45% 94%;
+    --primary: 152 74% 38%; /* #01C060 */
+    --accent: 14 72% 52%;
+    --clay: 20 65% 78%;
+    --moss: 152 74% 38%; /* Replaced with #01C060 */
+    --mustard: 43 85% 58%;
+    --ink: 150 50% 10%;
+    --paper: 40 40% 98%;
+    --footer-bg: 150 50% 10%;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--ink));
+    font-family: 'Inter', sans-serif;
+    background-image: radial-gradient(hsl(var(--ink) / 0.12) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Fraunces', serif;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+}
+
+/* Custom Paper Aesthetics */
+.paper-border {
+  border: 2px solid hsl(var(--ink));
+}
+
+.shadow-paper-sm {
+  box-shadow: 3px 3px 0 0 hsl(var(--ink));
+}
+
+.shadow-paper {
+  box-shadow: 6px 6px 0 0 hsl(var(--ink));
+}
+
+.shadow-paper-lg {
+  box-shadow: 10px 10px 0 0 hsl(var(--ink));
+}
+
+.rotate-cut-1 {
+  transform: rotate(-1.5deg);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rotate-cut-2 {
+  transform: rotate(1.2deg);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rotate-cut-3 {
+  transform: rotate(-0.8deg);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rotate-cut-1:hover,
+.rotate-cut-2:hover,
+.rotate-cut-3:hover {
+  transform: rotate(0deg) scale(1.01);
+}
+
+/* Edge Decorations via CSS Mask */
+.edge-scallop-b {
+  --r: 12px;
+  -webkit-mask: radial-gradient(var(--r) at 50% calc(100% + var(--r)), #000 99%, #0000 101%) calc(50% - 2 * var(--r)) 0 / calc(4 * var(--r)) 100% repeat-x;
+  mask: radial-gradient(var(--r) at 50% calc(100% + var(--r)), #000 99%, #0000 101%) calc(50% - 2 * var(--r)) 0 / calc(4 * var(--r)) 100% repeat-x;
+}
+
+.edge-torn-b {
+  --s: 16px;
+  -webkit-mask: polygon(0 0, 100% 0, 100% calc(100% - var(--s)), 95% 100%, 90% calc(100% - var(--s)), 85% 100%, 80% calc(100% - var(--s)), 75% 100%, 70% calc(100% - var(--s)), 65% 100%, 60% calc(100% - var(--s)), 55% 100%, 50% calc(100% - var(--s)), 45% 100%, 40% calc(100% - var(--s)), 35% 100%, 30% calc(100% - var(--s)), 25% 100%, 20% calc(100% - var(--s)), 15% 100%, 10% calc(100% - var(--s)), 5% 100%, 0 calc(100% - var(--s)));
+  mask: polygon(0 0, 100% 0, 100% calc(100% - var(--s)), 95% 100%, 90% calc(100% - var(--s)), 85% 100%, 80% calc(100% - var(--s)), 75% 100%, 70% calc(100% - var(--s)), 65% 100%, 60% calc(100% - var(--s)), 55% 100%, 50% calc(100% - var(--s)), 45% 100%, 40% calc(100% - var(--s)), 35% 100%, 30% calc(100% - var(--s)), 25% 100%, 20% calc(100% - var(--s)), 15% 100%, 10% calc(100% - var(--s)), 5% 100%, 0 calc(100% - var(--s)));
+}
