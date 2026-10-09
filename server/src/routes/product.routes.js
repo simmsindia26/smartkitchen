@@ -4,9 +4,12 @@ import {
   createProduct,
   getProducts,
   getProduct,
+  getAdminProduct,
   updateProduct,
   deleteProduct,
-  getFeaturedProducts
+  getFeaturedProducts,
+  getProductsByCategory,
+  getProductsByFestival,
 } from "../controllers/product.controller.js";
 
 import protect from "../middlewares/auth.middleware.js";
@@ -15,9 +18,9 @@ import upload from "../middlewares/upload.middleware.js";
 
 const router = Router();
 
-/* ============================
-   Public Routes
-============================ */
+/* -------------------------------------------------------------------------- */
+/* PUBLIC                                                                     */
+/* -------------------------------------------------------------------------- */
 
 router.get("/", getProducts);
 
@@ -26,17 +29,46 @@ router.get(
   getFeaturedProducts
 );
 
-router.get("/:slug", getProduct);
+router.get(
+  "/category/:categoryId",
+  getProductsByCategory
+);
 
-/* ============================
-   Admin Routes
-============================ */
+router.get(
+  "/festival/:festivalId",
+  getProductsByFestival
+);
+
+/* -------------------------------------------------------------------------- */
+/* ADMIN                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * IMPORTANT:
+ * Admin uses PRODUCT ID.
+ */
+
+router.get(
+  "/admin/:id",
+  protect,
+  isAdmin,
+  getAdminProduct
+);
 
 router.post(
   "/",
   protect,
   isAdmin,
-  upload("products").array("images", 10),
+  upload("products").fields([
+    {
+      name: "images",
+      maxCount: 10,
+    },
+    {
+      name: "digitalFile",
+      maxCount: 1,
+    },
+  ]),
   createProduct
 );
 
@@ -44,7 +76,16 @@ router.put(
   "/:id",
   protect,
   isAdmin,
-  upload("products").array("images", 10),
+  upload("products").fields([
+    {
+      name: "images",
+      maxCount: 10,
+    },
+    {
+      name: "digitalFile",
+      maxCount: 1,
+    },
+  ]),
   updateProduct
 );
 
@@ -53,6 +94,19 @@ router.delete(
   protect,
   isAdmin,
   deleteProduct
+);
+
+/* -------------------------------------------------------------------------- */
+/* PUBLIC PRODUCT BY SLUG                                                    */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Keep this AFTER the admin routes.
+ */
+
+router.get(
+  "/:slug",
+  getProduct
 );
 
 export default router;

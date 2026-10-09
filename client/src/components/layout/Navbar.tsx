@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+
 import {
   FiMenu,
   FiX,
@@ -11,6 +12,7 @@ import {
   FiPackage,
   FiHeart,
   FiSettings,
+  FiSun,
 } from "react-icons/fi";
 
 import api from "../../services/api";
@@ -19,6 +21,7 @@ import { useAuth } from "../../context/AuthContext";
 const navLinks = [
   { name: "Home", path: "/" },
   { name: "Shop", path: "/shop" },
+    { name: "Book Services", path: "/book-service" },
   { name: "Festivals", path: "/festivals" },
   { name: "Events", path: "/events" },
   { name: "Blogs", path: "/blogs" },
@@ -39,14 +42,27 @@ const Navbar = () => {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  /* ============================================================
+     SCROLL STATE
+  ============================================================ */
+
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 30);
     };
 
+    handleScroll();
+
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
+
+  /* ============================================================
+     CART COUNT
+  ============================================================ */
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -57,6 +73,7 @@ const Navbar = () => {
       };
 
       window.addEventListener("cartUpdated", handleCartUpdate);
+
       return () => {
         window.removeEventListener("cartUpdated", handleCartUpdate);
       };
@@ -65,39 +82,66 @@ const Navbar = () => {
     }
   }, [isAuthenticated]);
 
+  /* ============================================================
+     CLOSE PROFILE DROPDOWN
+  ============================================================ */
+
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
+    const handleClick = (event: MouseEvent) => {
       if (
         dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
+        !dropdownRef.current.contains(event.target as Node)
       ) {
         setProfileOpen(false);
       }
     };
 
     window.addEventListener("click", handleClick);
-    return () => window.removeEventListener("click", handleClick);
+
+    return () => {
+      window.removeEventListener("click", handleClick);
+    };
   }, []);
+
+  /* ============================================================
+     LOAD CART COUNT
+  ============================================================ */
 
   const loadCartCount = async () => {
     try {
       const res = await api.get("/cart");
-      const items = res.data?.data?.items || res.data?.items || [];
+
+      const items =
+        res.data?.data?.items ||
+        res.data?.items ||
+        [];
+
       const total = items.reduce(
-        (sum: number, item: any) => sum + item.quantity,
+        (sum: number, item: any) =>
+          sum + Number(item.quantity || 0),
         0
       );
+
       setCartCount(total);
-    } catch (err) {
-      console.error("Error loading cart count:", err);
+    } catch (error) {
+      console.error("Error loading cart count:", error);
     }
   };
+
+  /* ============================================================
+     LOGOUT
+  ============================================================ */
 
   const handleLogout = () => {
     logout();
     setProfileOpen(false);
+    setMobileOpen(false);
     navigate("/login");
   };
+
+  /* ============================================================
+     USER INITIALS
+  ============================================================ */
 
   const initials = user
     ? `${user.firstName?.charAt(0) || ""}${user.lastName?.charAt(0) || ""}`
@@ -105,48 +149,125 @@ const Navbar = () => {
 
   return (
     <>
+      {/* ============================================================
+          NAVBAR
+      ============================================================ */}
+
       <header
-        className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${
-          scrolled
-            ? "bg-[hsl(var(--paper))]/95 backdrop-blur-md border-b-2 border-[hsl(var(--ink))] shadow-paper-sm py-4"
-            : "bg-transparent py-5"
-        }`}
+        className={`
+          fixed left-0 top-0 z-50 w-full
+          transition-all duration-500
+          ${
+            scrolled
+              ? `
+                border-b border-white/30
+                bg-white/45
+                py-3
+                shadow-[0_8px_35px_rgba(0,0,0,0.08)]
+                backdrop-blur-2xl
+                backdrop-saturate-150
+              `
+              : `
+                border-b border-white/20
+                bg-white/15
+                py-4
+                backdrop-blur-xl
+                backdrop-saturate-150
+              `
+          }
+        `}
       >
-        <div className="container mx-auto flex items-center justify-between px-4 max-w-7xl">
-          {/* Brand / Logo */}
+        {/* Soft glass highlight */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
+
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+
+          {/* ==========================================================
+              LOGO
+          ========================================================== */}
+
           <Link
             to="/"
-            className="flex items-center group bg-[hsl(var(--paper))] p-1.5 paper-border shadow-paper-sm transition-transform hover:-translate-y-0.5"
+            className="group flex items-center"
           >
             {!logoError ? (
               <img
                 src="/logo.png"
-                alt="Beyond Waste Logo"
+                alt="WellDigit"
                 onError={() => setLogoError(true)}
-                className="h-9 w-auto object-contain"
+                className="
+                  h-14 w-auto
+                  object-contain
+                  drop-shadow-[0_3px_10px_rgba(0,0,0,0.08)]
+                  transition-transform duration-300
+                  group-hover:scale-[1.02]
+                  sm:h-16
+                  lg:h-18
+                "
               />
             ) : (
-              <span
-                className="text-lg font-black tracking-tight text-[hsl(var(--ink))] px-2"
-                style={{ fontFamily: "Fraunces, serif" }}
-              >
-                Beyond Waste
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#294536] shadow-lg">
+                  <FiSun
+                    size={17}
+                    className="text-[#F7E8A7]"
+                  />
+                </div>
+
+                <span className="font-display text-xl font-semibold tracking-tight text-[#294536]">
+                  WellDigit
+                </span>
+              </div>
             )}
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 bg-[hsl(var(--paper))] px-4 py-1.5 paper-border shadow-paper-sm">
+          {/* ==========================================================
+              DESKTOP NAVIGATION
+          ========================================================== */}
+
+          <nav
+            className="
+              hidden
+              items-center
+              gap-1
+              rounded-full
+              border border-white/40
+              bg-white/20
+              px-2
+              py-1.5
+              shadow-[0_8px_30px_rgba(0,0,0,0.06)]
+              backdrop-blur-2xl
+              backdrop-saturate-150
+              lg:flex
+            "
+          >
             {navLinks.map((item) => (
               <NavLink
                 key={item.name}
                 to={item.path}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all paper-border ${
-                    isActive
-                      ? "bg-[hsl(var(--primary))] text-[hsl(var(--paper))] shadow-paper-sm translate-x-[1px] translate-y-[1px]"
-                      : "bg-transparent text-[hsl(var(--ink))] border-transparent hover:bg-[hsl(var(--mustard))]"
-                  }`
+                  `
+                    rounded-full
+                    px-3.5
+                    py-2
+                    text-xs
+                    font-medium
+                    transition-all
+                    duration-300
+                    ${
+                      isActive
+                        ? `
+                          bg-[#294536]
+                          text-white
+                          shadow-[0_5px_15px_rgba(41,69,54,0.22)]
+                        `
+                        : `
+                          text-[#294536]
+                          hover:bg-white/45
+                          hover:text-[#294536]
+                        `
+                    }
+                  `
                 }
               >
                 {item.name}
@@ -154,278 +275,778 @@ const Navbar = () => {
             ))}
           </nav>
 
-          {/* Desktop Right Actions */}
-          <div className="hidden lg:flex items-center gap-3">
-            {/* Search Icon */}
+          {/* ==========================================================
+              DESKTOP ACTIONS
+          ========================================================== */}
+
+          <div className="hidden items-center gap-2 lg:flex">
+
+            {/* Search */}
             <button
               onClick={() => navigate("/shop")}
               aria-label="Search Products"
-              className="p-2.5 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] paper-border shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition-transform hover:-translate-y-0.5"
+              className="
+                flex h-10 w-10
+                items-center justify-center
+                rounded-full
+                border border-white/40
+                bg-white/25
+                text-[#294536]
+                shadow-[0_5px_20px_rgba(0,0,0,0.05)]
+                backdrop-blur-xl
+                transition-all duration-300
+                hover:border-white/60
+                hover:bg-white/50
+                hover:shadow-lg
+              "
             >
-              <FiSearch size={18} />
+              <FiSearch size={17} />
             </button>
 
-            {/* Cart Icon */}
+            {/* Cart */}
             <Link
               to="/cart"
               aria-label="View Shopping Cart"
-              className="relative p-2.5 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] paper-border shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition-transform hover:-translate-y-0.5"
+              className="
+                relative
+                flex h-10 w-10
+                items-center justify-center
+                rounded-full
+                border border-white/40
+                bg-white/25
+                text-[#294536]
+                shadow-[0_5px_20px_rgba(0,0,0,0.05)]
+                backdrop-blur-xl
+                transition-all duration-300
+                hover:border-white/60
+                hover:bg-white/50
+                hover:shadow-lg
+              "
             >
-              <FiShoppingCart size={18} />
+              <FiShoppingCart size={17} />
+
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center bg-[hsl(var(--accent))] text-[10px] font-mono font-bold text-[hsl(var(--paper))] paper-border shadow-paper-sm">
-                  {cartCount}
+                <span
+                  className="
+                    absolute
+                    -right-1.5
+                    -top-1.5
+                    flex
+                    h-5
+                    min-w-5
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-[#C6A548]
+                    px-1
+                    text-[9px]
+                    font-bold
+                    text-white
+                    shadow-md
+                  "
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
                 </span>
               )}
             </Link>
 
-            {/* User Auth Buttons or Menu */}
+            {/* Authentication */}
             {!loading && !isAuthenticated ? (
-              <div className="flex items-center gap-2 ml-1">
+              <div className="ml-1 flex items-center gap-2">
+
                 <Link
                   to="/login"
-                  className="px-4 py-2 bg-[hsl(var(--paper))] text-xs font-mono font-bold uppercase text-[hsl(var(--ink))] paper-border shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition"
+                  className="
+                    rounded-full
+                    border border-[#294536]/50
+                    bg-white/20
+                    px-4
+                    py-2
+                    text-xs
+                    font-semibold
+                    text-[#294536]
+                    backdrop-blur-xl
+                    transition-all duration-300
+                    hover:bg-white/50
+                  "
                 >
                   Login
                 </Link>
+
                 <Link
                   to="/register"
-                  className="px-4 py-2 bg-[hsl(var(--primary))] text-xs font-mono font-bold uppercase text-[hsl(var(--paper))] paper-border shadow-paper-sm hover:opacity-90 transition"
+                  className="
+                    rounded-full
+                    bg-[#294536]
+                    px-4
+                    py-2
+                    text-xs
+                    font-semibold
+                    text-white
+                    shadow-[0_5px_18px_rgba(41,69,54,0.22)]
+                    transition-all duration-300
+                    hover:-translate-y-0.5
+                    hover:bg-[#20392B]
+                  "
                 >
                   Register
                 </Link>
+
               </div>
             ) : (
-              <div className="relative" ref={dropdownRef}>
+              /* ========================================================
+                 PROFILE DROPDOWN
+              ======================================================== */
+
+              <div
+                className="relative ml-1"
+                ref={dropdownRef}
+              >
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setProfileOpen(!profileOpen);
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setProfileOpen((prev) => !prev);
                   }}
-                  className="flex items-center gap-2 bg-[hsl(var(--paper))] paper-border px-3 py-1.5 shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition"
+                  className={`
+                    flex
+                    items-center
+                    gap-2
+                    rounded-full
+                    border
+                    px-2
+                    py-1.5
+                    backdrop-blur-xl
+                    transition-all
+                    ${
+                      profileOpen
+                        ? "border-white/60 bg-white/50"
+                        : "border-white/40 bg-white/25 hover:bg-white/45"
+                    }
+                  `}
                 >
                   {user?.avatar?.url ? (
                     <img
                       src={user.avatar.url}
                       alt={user?.firstName || "User profile"}
-                      className="h-6 w-6 object-cover paper-border"
+                      className="h-7 w-7 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-6 w-6 items-center justify-center bg-[hsl(var(--primary))] text-[hsl(var(--paper))] font-mono font-bold text-xs">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#294536] text-[10px] font-semibold text-white">
                       {initials || <FiUser size={14} />}
                     </div>
                   )}
-                  <span className="font-mono text-xs font-bold uppercase text-[hsl(var(--ink))] max-w-[100px] truncate">
+
+                  <span className="max-w-[90px] truncate text-xs font-semibold text-[#294536]">
                     {user?.firstName || "Account"}
                   </span>
-                  <FiChevronDown className="h-4 w-4" />
+
+                  <FiChevronDown
+                    className={`
+                      h-3.5 w-3.5
+                      text-[#737A70]
+                      transition-transform
+                      ${
+                        profileOpen
+                          ? "rotate-180"
+                          : ""
+                      }
+                    `}
+                  />
                 </button>
 
-                {/* Profile Dropdown Menu */}
+                {/* Profile Dropdown */}
                 {profileOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-[hsl(var(--paper))] paper-border shadow-paper py-2 z-50 font-mono text-xs">
-                    <div className="px-4 py-2.5 border-b-2 border-[hsl(var(--ink))] bg-[hsl(var(--background))]">
-                      <p className="text-[10px] text-gray-500 uppercase">Signed in as</p>
-                      <p className="font-bold text-[hsl(var(--ink))] truncate">
+                  <div
+                    className="
+                      absolute
+                      right-0
+                      mt-3
+                      w-64
+                      overflow-hidden
+                      rounded-2xl
+                      border border-white/50
+                      bg-white/70
+                      shadow-[0_20px_60px_rgba(0,0,0,0.14)]
+                      backdrop-blur-2xl
+                      backdrop-saturate-150
+                    "
+                  >
+                    {/* Account Header */}
+                    <div className="border-b border-white/40 bg-[#F5F8EA]/70 px-4 py-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858B7E]">
+                        Signed in as
+                      </p>
+
+                      <p className="mt-1 truncate text-sm font-medium text-[#294536]">
                         {user?.email}
                       </p>
                     </div>
 
-                    <Link
-                      to="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-[hsl(var(--ink))] hover:bg-[hsl(var(--mustard))] transition"
-                    >
-                      <FiUser className="h-4 w-4" /> My Profile
-                    </Link>
-                    <Link
-                      to="/profile/orders"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-[hsl(var(--ink))] hover:bg-[hsl(var(--mustard))] transition"
-                    >
-                      <FiPackage className="h-4 w-4" /> My Orders
-                    </Link>
-                    <Link
-                      to="/wishlist"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-[hsl(var(--ink))] hover:bg-[hsl(var(--mustard))] transition"
-                    >
-                      <FiHeart className="h-4 w-4" /> Wishlist
-                    </Link>
-                    <Link
-                      to="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-[hsl(var(--ink))] hover:bg-[hsl(var(--mustard))] transition"
-                    >
-                      <FiSettings className="h-4 w-4" /> Settings
-                    </Link>
+                    {/* Links */}
+                    <div className="p-2">
 
-                    <div className="my-1 border-t border-[hsl(var(--ink))]" />
+                      <Link
+                        to="/profile"
+                        onClick={() => setProfileOpen(false)}
+                        className="
+                          flex items-center gap-3
+                          rounded-xl
+                          px-3 py-2.5
+                          text-sm
+                          text-[#596052]
+                          transition
+                          hover:bg-white/60
+                          hover:text-[#294536]
+                        "
+                      >
+                        <FiUser
+                          size={16}
+                          className="text-[#6C7E32]"
+                        />
+                        My Profile
+                      </Link>
 
-                    <button
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 font-bold text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--paper))] transition text-left"
-                    >
-                      <FiLogOut className="h-4 w-4" /> Logout
-                    </button>
+                      <Link
+                        to="/profile/orders"
+                        onClick={() => setProfileOpen(false)}
+                        className="
+                          flex items-center gap-3
+                          rounded-xl
+                          px-3 py-2.5
+                          text-sm
+                          text-[#596052]
+                          transition
+                          hover:bg-white/60
+                          hover:text-[#294536]
+                        "
+                      >
+                        <FiPackage
+                          size={16}
+                          className="text-[#6C7E32]"
+                        />
+                        My Orders
+                      </Link>
+
+                      <Link
+                        to="/wishlist"
+                        onClick={() => setProfileOpen(false)}
+                        className="
+                          flex items-center gap-3
+                          rounded-xl
+                          px-3 py-2.5
+                          text-sm
+                          text-[#596052]
+                          transition
+                          hover:bg-white/60
+                          hover:text-[#294536]
+                        "
+                      >
+                        <FiHeart
+                          size={16}
+                          className="text-[#6C7E32]"
+                        />
+                        Wishlist
+                      </Link>
+
+                      <Link
+                        to="/profile"
+                        onClick={() => setProfileOpen(false)}
+                        className="
+                          flex items-center gap-3
+                          rounded-xl
+                          px-3 py-2.5
+                          text-sm
+                          text-[#596052]
+                          transition
+                          hover:bg-white/60
+                          hover:text-[#294536]
+                        "
+                      >
+                        <FiSettings
+                          size={16}
+                          className="text-[#6C7E32]"
+                        />
+                        Settings
+                      </Link>
+
+                    </div>
+
+                    {/* Logout */}
+                    <div className="border-t border-white/40 p-2">
+                      <button
+                        onClick={handleLogout}
+                        className="
+                          flex w-full
+                          items-center gap-3
+                          rounded-xl
+                          px-3 py-2.5
+                          text-left
+                          text-sm
+                          font-medium
+                          text-[#A35B45]
+                          transition
+                          hover:bg-[#FCF0EB]/80
+                        "
+                      >
+                        <FiLogOut size={16} />
+                        Logout
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* Mobile Actions Header */}
-          <div className="flex lg:hidden items-center gap-2">
+          {/* ==========================================================
+              MOBILE ACTIONS
+          ========================================================== */}
+
+          <div className="flex items-center gap-2 lg:hidden">
+
+            {/* Mobile Cart */}
             <Link
               to="/cart"
-              className="relative p-2 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] paper-border shadow-paper-sm"
+              aria-label="View Shopping Cart"
+              className="
+                relative
+                flex h-10 w-10
+                items-center justify-center
+                rounded-full
+                border border-white/50
+                bg-white/35
+                text-[#294536]
+                shadow-sm
+                backdrop-blur-xl
+              "
             >
-              <FiShoppingCart size={18} />
+              <FiShoppingCart size={17} />
+
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center bg-[hsl(var(--accent))] text-[9px] font-mono font-bold text-[hsl(var(--paper))]">
-                  {cartCount}
+                <span
+                  className="
+                    absolute
+                    -right-1
+                    -top-1
+                    flex
+                    h-4
+                    min-w-4
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-[#C6A548]
+                    px-1
+                    text-[8px]
+                    font-bold
+                    text-white
+                  "
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
                 </span>
               )}
             </Link>
 
+            {/* Mobile Menu */}
             <button
               onClick={() => setMobileOpen(true)}
-              className="p-2 bg-[hsl(var(--primary))] text-[hsl(var(--paper))] paper-border shadow-paper-sm"
               aria-label="Open Mobile Menu"
+              className="
+                flex h-10 w-10
+                items-center justify-center
+                rounded-full
+                bg-[#294536]
+                text-white
+                shadow-[0_5px_20px_rgba(41,69,54,0.25)]
+              "
             >
-              <FiMenu size={18} />
+              <FiMenu size={19} />
             </button>
+
           </div>
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* ============================================================
+          MOBILE DRAWER
+      ============================================================ */}
+
       <div
-        className={`fixed inset-0 z-[100] transition-all duration-300 ${
-          mobileOpen ? "visible opacity-100" : "invisible opacity-0"
-        }`}
+        className={`
+          fixed inset-0 z-[100]
+          transition-all duration-300
+          ${
+            mobileOpen
+              ? "visible opacity-100"
+              : "invisible opacity-0"
+          }
+        `}
       >
-        {/* Backdrop Overlay */}
+        {/* Backdrop */}
         <div
-          className="absolute inset-0 bg-[hsl(var(--ink))]/40 backdrop-blur-sm"
+          className="
+            absolute inset-0
+            bg-[#294536]/35
+            backdrop-blur-md
+          "
           onClick={() => setMobileOpen(false)}
         />
 
-        {/* Drawer Panel */}
+        {/* Drawer */}
         <div
-          className={`absolute right-0 top-0 h-full w-80 bg-[hsl(var(--paper))] paper-border border-y-0 border-r-0 shadow-paper transition-transform duration-300 flex flex-col ${
-            mobileOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+          className={`
+            absolute
+            right-0
+            top-0
+            flex
+            h-full
+            w-[min(88vw,360px)]
+            flex-col
+            border-l
+            border-white/40
+            bg-white/75
+            shadow-[-15px_0_60px_rgba(0,0,0,0.14)]
+            backdrop-blur-2xl
+            backdrop-saturate-150
+            transition-transform
+            duration-300
+            ${
+              mobileOpen
+                ? "translate-x-0"
+                : "translate-x-full"
+            }
+          `}
         >
+
           {/* Drawer Header */}
-          <div className="flex items-center justify-between border-b-2 border-[hsl(var(--ink))] p-5">
-            {!logoError ? (
-              <img src="/logo.png" alt="Logo" className="h-8 w-auto object-contain" />
-            ) : (
-              <span
-                className="font-black text-base text-[hsl(var(--ink))]"
-                style={{ fontFamily: "Fraunces, serif" }}
-              >
-                Beyond Waste
-              </span>
-            )}
+          <div className="flex items-center justify-between border-b border-white/50 px-5 py-4">
+
+            <Link
+              to="/"
+              onClick={() => setMobileOpen(false)}
+            >
+              {!logoError ? (
+                <img
+                  src="/logo.png"
+                  alt="WellDigit"
+                  className="h-10 w-auto object-contain"
+                />
+              ) : (
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#294536]">
+                    <FiSun
+                      size={15}
+                      className="text-[#F7E8A7]"
+                    />
+                  </div>
+
+                  <span className="font-display text-lg font-semibold text-[#294536]">
+                    WellDigit
+                  </span>
+                </div>
+              )}
+            </Link>
+
             <button
               onClick={() => setMobileOpen(false)}
-              className="p-2 bg-[hsl(var(--paper))] paper-border text-[hsl(var(--ink))] shadow-paper-sm"
+              aria-label="Close Mobile Menu"
+              className="
+                flex h-9 w-9
+                items-center justify-center
+                rounded-full
+                border border-white/50
+                bg-white/40
+                text-[#294536]
+                backdrop-blur-xl
+              "
             >
               <FiX size={18} />
             </button>
           </div>
 
-          {/* Links */}
-          <nav className="flex flex-col p-5 overflow-y-auto space-y-2 font-mono text-xs uppercase tracking-wider">
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `px-4 py-3 font-bold transition paper-border ${
-                    isActive
-                      ? "bg-[hsl(var(--primary))] text-[hsl(var(--paper))] shadow-paper-sm"
-                      : "bg-[hsl(var(--paper))] text-[hsl(var(--ink))] hover:bg-[hsl(var(--mustard))]"
-                  }`
-                }
-              >
-                {item.name}
-              </NavLink>
-            ))}
+          {/* Mobile Navigation */}
+          <nav className="flex flex-1 flex-col overflow-y-auto px-4 py-5">
+
+            <div className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#858B7E]">
+              Navigation
+            </div>
+
+            <div className="space-y-1">
+              {navLinks.map((item) => (
+                <NavLink
+                  key={item.name}
+                  to={item.path}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `
+                      flex
+                      items-center
+                      justify-between
+                      rounded-xl
+                      px-4
+                      py-3.5
+                      text-sm
+                      font-medium
+                      transition
+                      ${
+                        isActive
+                          ? "bg-[#294536] text-white shadow-md"
+                          : "text-[#596052] hover:bg-white/60 hover:text-[#294536]"
+                      }
+                    `
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span>{item.name}</span>
+
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#C6A548]" />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+
+            {/* Mobile Quick Actions */}
+            <div className="mt-6 border-t border-white/50 pt-5">
+
+              <div className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#858B7E]">
+                Quick Access
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+
+                <Link
+                  to="/shop"
+                  onClick={() => setMobileOpen(false)}
+                  className="
+                    flex
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    border border-white/50
+                    bg-white/40
+                    py-3
+                    text-xs
+                    font-medium
+                    text-[#294536]
+                    backdrop-blur-xl
+                  "
+                >
+                  <FiSearch size={15} />
+                  Search
+                </Link>
+
+                <Link
+                  to="/cart"
+                  onClick={() => setMobileOpen(false)}
+                  className="
+                    flex
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    border border-white/50
+                    bg-white/40
+                    py-3
+                    text-xs
+                    font-medium
+                    text-[#294536]
+                    backdrop-blur-xl
+                  "
+                >
+                  <FiShoppingCart size={15} />
+                  Cart
+
+                  {cartCount > 0 && (
+                    <span className="rounded-full bg-[#C6A548] px-1.5 py-0.5 text-[9px] text-white">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+
+              </div>
+            </div>
           </nav>
 
-          <div className="flex-1" />
+          {/* ========================================================
+              MOBILE USER FOOTER
+          ======================================================== */}
 
-          {/* Mobile Footer User Section */}
-          <div className="border-t-2 border-[hsl(var(--ink))] p-5 bg-[hsl(var(--background))] font-mono">
+          <div className="border-t border-white/50 bg-white/30 p-4 backdrop-blur-xl">
+
             {!loading && !isAuthenticated ? (
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-2 py-3 font-bold text-xs uppercase bg-[hsl(var(--paper))] text-[hsl(var(--ink))] paper-border shadow-paper-sm"
+                  className="
+                    flex
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    border border-[#294536]/50
+                    bg-white/30
+                    py-3
+                    text-xs
+                    font-semibold
+                    text-[#294536]
+                    backdrop-blur-xl
+                    transition
+                    hover:bg-white/60
+                  "
                 >
-                  <FiUser /> Login
+                  <FiUser size={15} />
+                  Login
                 </Link>
+
                 <Link
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-2 py-3 font-bold text-xs uppercase bg-[hsl(var(--primary))] text-[hsl(var(--paper))] paper-border shadow-paper-sm"
+                  className="
+                    flex
+                    items-center
+                    justify-center
+                    rounded-xl
+                    bg-[#294536]
+                    py-3
+                    text-xs
+                    font-semibold
+                    text-white
+                    shadow-md
+                  "
                 >
                   Register
                 </Link>
+
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-center gap-3 bg-[hsl(var(--paper))] paper-border p-3 shadow-paper-sm">
+
+                {/* User Info */}
+                <div className="flex items-center gap-3 rounded-xl border border-white/40 bg-white/40 p-3 backdrop-blur-xl">
+
                   {user?.avatar?.url ? (
                     <img
                       src={user.avatar.url}
-                      className="h-8 w-8 object-cover paper-border"
+                      className="h-10 w-10 rounded-full object-cover"
                       alt=""
                     />
                   ) : (
-                    <div className="flex h-8 w-8 items-center justify-center bg-[hsl(var(--primary))] font-bold text-[hsl(var(--paper))] text-xs paper-border">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#294536] text-xs font-semibold text-white">
                       {initials || <FiUser />}
                     </div>
                   )}
-                  <div className="overflow-hidden">
-                    <h4 className="font-bold text-xs text-[hsl(var(--ink))] truncate">
-                      {user?.firstName} {user?.lastName}
+
+                  <div className="min-w-0">
+                    <h4 className="truncate text-sm font-semibold text-[#294536]">
+                      {user?.firstName}{" "}
+                      {user?.lastName}
                     </h4>
-                    <p className="text-[10px] text-gray-500 truncate">{user?.email}</p>
+
+                    <p className="truncate text-xs text-[#858B7E]">
+                      {user?.email}
+                    </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                {/* Profile Actions */}
+                <div className="grid grid-cols-2 gap-2">
+
                   <Link
                     to="/profile"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-2 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] py-2.5 font-bold uppercase paper-border shadow-paper-sm"
+                    className="
+                      flex
+                      items-center
+                      justify-center
+                      gap-2
+                      rounded-xl
+                      border border-white/50
+                      bg-white/40
+                      py-3
+                      text-xs
+                      font-semibold
+                      text-[#294536]
+                      backdrop-blur-xl
+                    "
                   >
-                    <FiUser /> Profile
+                    <FiUser size={15} />
+                    Profile
                   </Link>
+
                   <Link
                     to="/profile/orders"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-2 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] py-2.5 font-bold uppercase paper-border shadow-paper-sm"
+                    className="
+                      flex
+                      items-center
+                      justify-center
+                      gap-2
+                      rounded-xl
+                      border border-white/50
+                      bg-white/40
+                      py-3
+                      text-xs
+                      font-semibold
+                      text-[#294536]
+                      backdrop-blur-xl
+                    "
                   >
-                    <FiPackage /> Orders
+                    <FiPackage size={15} />
+                    Orders
                   </Link>
+
                 </div>
 
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setMobileOpen(false);
-                  }}
-                  className="flex w-full items-center justify-center gap-2 bg-[hsl(var(--accent))] py-3 font-bold uppercase text-[hsl(var(--paper))] paper-border shadow-paper-sm text-xs"
+                <Link
+                  to="/wishlist"
+                  onClick={() => setMobileOpen(false)}
+                  className="
+                    flex
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    border border-white/50
+                    bg-white/40
+                    py-3
+                    text-xs
+                    font-semibold
+                    text-[#596052]
+                    backdrop-blur-xl
+                  "
                 >
-                  <FiLogOut /> Logout
+                  <FiHeart size={15} />
+                  Wishlist
+                </Link>
+
+                <button
+                  onClick={handleLogout}
+                  className="
+                    flex
+                    w-full
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    bg-[#FCF0EB]/80
+                    py-3
+                    text-xs
+                    font-semibold
+                    text-[#A35B45]
+                    transition
+                    hover:bg-[#F7E1D9]
+                  "
+                >
+                  <FiLogOut size={15} />
+                  Logout
                 </button>
+
               </div>
             )}
           </div>

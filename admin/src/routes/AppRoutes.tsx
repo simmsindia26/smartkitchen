@@ -8,20 +8,23 @@ import ProtectedRoute from "./ProtectedRoute";
 import Products from "../pages/products/Products";
 import AddProduct from "../pages/products/AddProduct";
 import EditProduct from "../pages/products/EditProduct";
+import ProductDetails from "../pages/products/ProductDetails";
 
 /* Categories */
 import Categories from "../pages/categories/Categories";
-
+import AddCategory from "../pages/categories/AddCategory";
+import EditCategory from "../pages/categories/EditCategory";
 /* Brands */
 import Brands from "../pages/brands/Brands";
 
 /* Collections */
 import Collections from "../pages/collections/Collections";
-import AddCategory from "../pages/categories/AddCategory";
+
 /* Festivals */
 import Festivals from "../pages/festivals/Festivals";
 import AddFestival from "../pages/festivals/AddFestival";
 import EditFestival from "../pages/festivals/EditFestival";
+
 /* Events */
 import Events from "../pages/events/Events";
 import AddEvent from "../pages/events/AddEvent";
@@ -32,7 +35,6 @@ import EditEvent from "../pages/events/EditEvent";
 import Blogs from "../pages/blogs/Blogs";
 import AddBlog from "../pages/blogs/AddBlog";
 import EditBlog from "../pages/blogs/EditBlog";
-
 
 /* Blog Categories */
 import BlogCategories from "../pages/blog-categories/BlogCategories";
@@ -61,111 +63,336 @@ import ReviewDetails from "../pages/reviews/ReviewDetails";
 import Inventory from "../pages/inventory/Inventory";
 import ManageInventory from "../pages/inventory/ManageInventory";
 
+/* Hero */
 import HeroSlides from "../pages/hero/HeroSlides";
 import AddHeroSlide from "../pages/hero/AddHeroSlide";
 import EditHeroSlide from "../pages/hero/EditHeroSlide";
+
 /* Returns */
 import Returns from "../pages/returns/Returns";
 import ReturnDetails from "../pages/returns/ReturnDetails";
 
+
+import ServiceBookings from "../pages/service/ServiceBooking";
+
+import Enquiries from "../pages/enquiries/Enquiries";
 const AppRoutes = () => {
   return (
     <Routes>
+
+      {/* ============================================================ */}
+      {/* DEFAULT */}
+      {/* ============================================================ */}
+
       <Route
         path="/"
-        element={<Navigate to="/dashboard" replace />}
+        element={
+          <Navigate
+            to="/dashboard"
+            replace
+          />
+        }
       />
+
+      {/* ============================================================ */}
+      {/* PROTECTED ADMIN AREA */}
+      {/* ============================================================ */}
 
       <Route element={<ProtectedRoute />}>
+
         <Route element={<AdminLayout />}>
-          {/* Dashboard */}
-          <Route path="/dashboard" element={<Dashboard />} />
 
-          {/* Products */}
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/add" element={<AddProduct />} />
-          <Route path="/products/edit/:id" element={<EditProduct />} />
-
-          {/* Categories */}
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/categories/add" element={<AddCategory />} />
-
-          {/* Brands */}
-          <Route path="/brands" element={<Brands />} />
-
-          {/* Collections */}
-          <Route path="/collections" element={<Collections />} />
-
-          {/* Festivals */}
-          <Route path="/festivals" element={<Festivals />} />
-          <Route path="/festivals/add" element={<AddFestival />} />
-          <Route path="/festivals/edit/:id" element={<EditFestival />} />
-
-
-          {/* Events */}
-          <Route path="/events" element={<Events />} />
-          <Route path="/events/add" element={<AddEvent />} />
-          <Route path="/events/edit/:id" element={<EditEvent />} />
-          <Route path="/events/:id" element={<EventDetails />} />
-
-          {/* Blogs */}
-          <Route path="/blogs" element={<Blogs />} />
-          <Route path="/blogs/add" element={<AddBlog />} />
-          <Route path="/blogs/edit/:id" element={<EditBlog />} />
-
-          {/* Blog Categories */}
-          <Route path="/blog-categories" element={<BlogCategories />} />
-
-          {/* FAQs */}
-          <Route path="/faqs" element={<FAQs />} />
-
-          {/* Testimonials */}
-          <Route path="/testimonials" element={<Testimonials />} />
-
-          {/* Orders */}
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/:id" element={<OrderDetails />} />
-          <Route path="/orders/invoice/:id" element={<Invoice />} />
-          <Route path="/orders/:id/print" element={<PrintInvoice />} />
-
-          {/* Customers */}
-          <Route path="/customers" element={<Customers />} />
-          <Route path="/customers/:id" element={<CustomerDetails />} />
-
-          {/* Reviews */}
-          <Route path="/reviews" element={<Reviews />} />
-          <Route path="/reviews/:id" element={<ReviewDetails />} />
-
-          {/* Inventory */}
-          <Route path="/inventory" element={<Inventory />} />
-          <Route path="/inventory/:id" element={<ManageInventory />} />
+          {/* ======================================================== */}
+          {/* DASHBOARD */}
+          {/* ======================================================== */}
 
           <Route
-  path="/hero"
-  element={<HeroSlides />}
+            path="/dashboard"
+            element={<Dashboard />}
+          />
+
+          {/* ======================================================== */}
+          {/* PRODUCTS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/products"
+            element={<Products />}
+          />
+
+          <Route
+            path="/products/add"
+            element={<AddProduct />}
+          />
+
+          {/* SLUG BASED */}
+        <Route
+  path="/products/edit/:id"
+  element={<EditProduct />}
 />
 
 <Route
-  path="/hero/add"
-  element={<AddHeroSlide />}
+  path="/products/:id"
+  element={<ProductDetails />}
 />
+
+
+
 
 <Route
-  path="/hero/edit/:id"
-  element={<EditHeroSlide />}
+  path="/admin/service-bookings"
+  element={<ServiceBookings />}
 />
 
-          {/* Returns */}
-          <Route path="/returns" element={<Returns />} />
-          <Route path="/returns/:id" element={<ReturnDetails />} />
+          {/* ======================================================== */}
+          {/* CATEGORIES */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/categories"
+            element={<Categories />}
+          />
+
+          <Route
+            path="/categories/add"
+            element={<AddCategory />}
+          />
+          <Route
+  path="/categories/edit/:id"
+  element={<EditCategory />}
+/>
+
+          {/* ======================================================== */}
+          {/* BRANDS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/brands"
+            element={<Brands />}
+          />
+
+          {/* ======================================================== */}
+          {/* COLLECTIONS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/collections"
+            element={<Collections />}
+          />
+
+          {/* ======================================================== */}
+          {/* FESTIVALS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/festivals"
+            element={<Festivals />}
+          />
+
+          <Route
+            path="/festivals/add"
+            element={<AddFestival />}
+          />
+
+          <Route
+            path="/festivals/edit/:slug"
+            element={<EditFestival />}
+          />
+
+          {/* ======================================================== */}
+          {/* EVENTS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/events"
+            element={<Events />}
+          />
+
+          <Route
+            path="/events/add"
+            element={<AddEvent />}
+          />
+
+          <Route
+            path="/events/edit/:id"
+            element={<EditEvent />}
+          />
+
+          <Route
+            path="/events/:id"
+            element={<EventDetails />}
+          />
+
+          {/* ======================================================== */}
+          {/* BLOGS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/blogs"
+            element={<Blogs />}
+          />
+
+          <Route
+            path="/blogs/add"
+            element={<AddBlog />}
+          />
+
+          <Route
+            path="/blogs/edit/:slug"
+            element={<EditBlog />}
+          />
+
+
+
+
+<Route
+  path="/enquiries"
+  element={<Enquiries />}
+/>
+          {/* ======================================================== */}
+          {/* BLOG CATEGORIES */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/blog-categories"
+            element={<BlogCategories />}
+          />
+
+          {/* ======================================================== */}
+          {/* FAQS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/faqs"
+            element={<FAQs />}
+          />
+
+          {/* ======================================================== */}
+          {/* TESTIMONIALS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/testimonials"
+            element={<Testimonials />}
+          />
+
+          {/* ======================================================== */}
+          {/* ORDERS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/orders"
+            element={<Orders />}
+          />
+
+          <Route
+            path="/orders/:id"
+            element={<OrderDetails />}
+          />
+
+          <Route
+            path="/orders/invoice/:id"
+            element={<Invoice />}
+          />
+
+          <Route
+            path="/orders/:id/print"
+            element={<PrintInvoice />}
+          />
+
+          {/* ======================================================== */}
+          {/* CUSTOMERS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/customers"
+            element={<Customers />}
+          />
+
+          <Route
+            path="/customers/:id"
+            element={<CustomerDetails />}
+          />
+
+          {/* ======================================================== */}
+          {/* REVIEWS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/reviews"
+            element={<Reviews />}
+          />
+
+          <Route
+            path="/reviews/:id"
+            element={<ReviewDetails />}
+          />
+
+          {/* ======================================================== */}
+          {/* INVENTORY */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/inventory"
+            element={<Inventory />}
+          />
+
+          <Route
+            path="/inventory/:id"
+            element={<ManageInventory />}
+          />
+
+          {/* ======================================================== */}
+          {/* HERO */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/hero"
+            element={<HeroSlides />}
+          />
+
+          <Route
+            path="/hero/add"
+            element={<AddHeroSlide />}
+          />
+
+          <Route
+            path="/hero/edit/:id"
+            element={<EditHeroSlide />}
+          />
+
+          {/* ======================================================== */}
+          {/* RETURNS */}
+          {/* ======================================================== */}
+
+          <Route
+            path="/returns"
+            element={<Returns />}
+          />
+
+          <Route
+            path="/returns/:id"
+            element={<ReturnDetails />}
+          />
+
         </Route>
+
       </Route>
 
-      {/* Fallback */}
+      {/* ============================================================ */}
+      {/* FALLBACK */}
+      {/* ============================================================ */}
+
       <Route
         path="*"
-        element={<Navigate to="/" replace />}
+        element={
+          <Navigate
+            to="/"
+            replace
+          />
+        }
       />
+
     </Routes>
   );
 };

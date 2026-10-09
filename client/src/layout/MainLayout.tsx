@@ -4,11 +4,11 @@ import Footer from "../components/layout/Footer";
 
 const MainLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-[hsl(var(--paper))] text-[hsl(var(--ink))]">
+    <div className="min-h-screen flex flex-col bg-[#FFFDF5] text-[#294536]">
       <Navbar />
 
-      {/* Added pt-20 sm:pt-24 to offset the height of the fixed navbar */}
-      <main className="flex-1 pt-20 sm:pt-20">
+      {/* Offset for the fixed navbar */}
+      <main className="flex-1 pt-10 sm:pt-20">
         <Outlet />
       </main>
 

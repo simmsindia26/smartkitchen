@@ -1,7 +1,28 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { Loader2, Upload, X } from "lucide-react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import type { FormEvent } from "react";
+
+import {
+  ArrowLeft,
+  Save,
+  X,
+  Upload,
+  FileText,
+  Video,
+  Music,
+  Archive,
+  File,
+} from "lucide-react";
+
+import {
+  Link,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+
 import { toast } from "sonner";
 
 import api from "../../services/api";
@@ -9,152 +30,615 @@ import api from "../../services/api";
 interface Category {
   _id: string;
   name: string;
+  slug: string;
 }
 
 interface Festival {
   _id: string;
   name: string;
-}
-
-interface ExistingImage {
-  _id?: string;
-  url: string;
-}
-
-interface ProductForm {
-  name: string;
   slug: string;
-  category: string;
-  festival: string;
+}
+
+interface DigitalProduct {
+  fileType:
+    | "PDF"
+    | "VIDEO"
+    | "AUDIO"
+    | "EBOOK"
+    | "ZIP"
+    | "DOCUMENT"
+    | "OTHER";
+
+  fileUrl?: string;
+  public_id?: string;
+  fileName?: string;
+  fileSize?: number;
+  duration?: number;
+}
+
+interface Product {
+  _id: string;
+
+  name: string;
+
+  slug: string;
+
+  productType:
+    | "PHYSICAL"
+    | "DIGITAL";
+
+  category?: Category;
+
+  festival?: Festival | null;
+
+  shortDescription?: string;
+
+  description?: string;
+
   price: number;
-  mrp: number;
+
+  discountPrice: number;
+
   stock: number;
+
+  sku?: string;
+
   featured: boolean;
+
   status: string;
+
+  images?: {
+    url: string;
+    public_id?: string;
+  }[];
+
+  digitalProduct?: DigitalProduct;
+}
+
+interface FormState {
+  name: string;
+
+  productType:
+    | "PHYSICAL"
+    | "DIGITAL";
+
+  category: string;
+
+  festival: string;
+
   shortDescription: string;
+
   description: string;
+
+  price: string;
+
+  discountPrice: string;
+
+  stock: string;
+
+  sku: string;
+
+  featured: boolean;
+
+  status: string;
 }
 
 const EditProduct = () => {
-  const { id } = useParams();
+  /*
+   * ADMIN PRODUCT ROUTE USES ID
+   *
+   * /products/edit/:id
+   */
 
-  const navigate = useNavigate();
+  const { id } =
+    useParams<{
+      id: string;
+    }>();
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = useForm<ProductForm>();
+  const navigate =
+    useNavigate();
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [festivals, setFestivals] = useState<Festival[]>([]);
+  const [saving, setSaving] =
+    useState(false);
 
-  const [existingImages, setExistingImages] = useState<
-    ExistingImage[]
-  >([]);
+  const [categories, setCategories] =
+    useState<Category[]>([]);
 
-  const [newImages, setNewImages] = useState<File[]>([]);
-  const [previewImages, setPreviewImages] = useState<
-    string[]
-  >([]);
+  const [festivals, setFestivals] =
+    useState<Festival[]>([]);
+
+  const [product, setProduct] =
+    useState<Product | null>(null);
+
+  const [images, setImages] =
+    useState<File[]>([]);
+
+  const [digitalFile, setDigitalFile] =
+    useState<File | null>(null);
+
+  /* ======================================================================== */
+  /* FORM                                                                     */
+  /* ======================================================================== */
+
+  const [form, setForm] =
+    useState<FormState>({
+      name: "",
+
+      productType:
+        "PHYSICAL",
+
+      category: "",
+
+      festival: "",
+
+      shortDescription: "",
+
+      description: "",
+
+      price: "",
+
+      discountPrice: "",
+
+      stock: "",
+
+      sku: "",
+
+      featured: false,
+
+      status: "ACTIVE",
+    });
+
+  /* ======================================================================== */
+  /* LOAD DATA                                                                */
+  /* ======================================================================== */
 
   useEffect(() => {
+    if (!id) return;
+
     loadData();
-  }, []);
+  }, [id]);
 
   const loadData = async () => {
     try {
-      const [productRes, categoryRes, festivalRes] =
-        await Promise.all([
-          api.get(`/products/${id}`),
-          api.get("/categories"),
-          api.get("/festivals"),
-        ]);
+      setLoading(true);
 
-      const product = productRes.data.data.product;
+      const [
+        productRes,
+        categoryRes,
+        festivalRes,
+      ] = await Promise.all([
+        /*
+         * IMPORTANT:
+         * Admin product is fetched by ID.
+         */
 
-      reset({
-        name: product.name,
-        slug: product.slug,
-        category: product.category?._id,
-        festival: product.festival?._id,
-        price: product.price,
-        mrp: product.mrp,
-        stock: product.stock,
-        featured: product.featured,
-        status: product.status,
-        shortDescription: product.shortDescription,
-        description: product.description,
+        api.get(
+          `/products/admin/${id}`
+        ),
+
+        api.get(
+          "/categories"
+        ),
+
+        api.get(
+          "/festivals"
+        ),
+      ]);
+
+      const productData =
+        productRes.data?.data;
+
+      if (!productData) {
+        throw new Error(
+          "Product not found"
+        );
+      }
+
+      setProduct(
+        productData
+      );
+
+      /* -------------------------------------------------------------- */
+      /* FORM DATA                                                       */
+      /* -------------------------------------------------------------- */
+
+      setForm({
+        name:
+          productData.name ||
+          "",
+
+        productType:
+          productData.productType ===
+          "DIGITAL"
+            ? "DIGITAL"
+            : "PHYSICAL",
+
+        category:
+          productData.category?._id ||
+          productData.category ||
+          "",
+
+        festival:
+          productData.festival?._id ||
+          productData.festival ||
+          "",
+
+        shortDescription:
+          productData.shortDescription ||
+          "",
+
+        description:
+          productData.description ||
+          "",
+
+        price:
+          String(
+            productData.price ??
+              ""
+          ),
+
+        discountPrice:
+          String(
+            productData.discountPrice ??
+              ""
+          ),
+
+        stock:
+          String(
+            productData.stock ??
+              ""
+          ),
+
+        sku:
+          productData.sku ||
+          "",
+
+        featured:
+          Boolean(
+            productData.featured
+          ),
+
+        status:
+          productData.status ||
+          "ACTIVE",
       });
 
-      setExistingImages(product.images || []);
+      /* -------------------------------------------------------------- */
+      /* CATEGORIES                                                      */
+      /* -------------------------------------------------------------- */
+
+      const categoryData =
+        categoryRes.data?.data;
 
       setCategories(
-        categoryRes.data.data.categories || []
+        Array.isArray(categoryData)
+          ? categoryData
+          : categoryData?.categories ||
+              []
       );
 
+      /* -------------------------------------------------------------- */
+      /* FESTIVALS                                                       */
+      /* -------------------------------------------------------------- */
+
+      const festivalData =
+        festivalRes.data?.data;
+
       setFestivals(
-        festivalRes.data.data.festivals || []
+        Array.isArray(festivalData)
+          ? festivalData
+          : festivalData?.festivals ||
+              []
       );
-    } catch (err) {
-      toast.error("Unable to load product.");
+    } catch (error) {
+      console.error(
+        "Failed to load edit product:",
+        error
+      );
+
+      toast.error(
+        "Unable to load product."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const imageChange = (
+  /* ======================================================================== */
+  /* UPDATE FIELD                                                             */
+  /* ======================================================================== */
+
+  const updateField = <
+    K extends keyof FormState
+  >(
+    field: K,
+    value: FormState[K]
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  /* ======================================================================== */
+  /* PRODUCT TYPE                                                             */
+  /* ======================================================================== */
+
+  const handleProductTypeChange = (
+    type:
+      | "PHYSICAL"
+      | "DIGITAL"
+  ) => {
+    updateField(
+      "productType",
+      type
+    );
+
+    if (type === "DIGITAL") {
+      updateField(
+        "stock",
+        "0"
+      );
+    }
+
+    if (type === "PHYSICAL") {
+      setDigitalFile(null);
+    }
+  };
+
+  /* ======================================================================== */
+  /* IMAGE CHANGE                                                             */
+  /* ======================================================================== */
+
+  const handleImages = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     if (!e.target.files) return;
 
-    const files = Array.from(e.target.files);
-
-    setNewImages((prev) => [...prev, ...files]);
-
-    setPreviewImages((prev) => [
-      ...prev,
-      ...files.map((file) =>
-        URL.createObjectURL(file)
-      ),
-    ]);
-  };
-
-  const removeExistingImage = (index: number) => {
-    setExistingImages((prev) =>
-      prev.filter((_, i) => i !== index)
+    setImages(
+      Array.from(e.target.files)
     );
   };
 
-  const removeNewImage = (index: number) => {
-    setNewImages((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
+  /* ======================================================================== */
+  /* DIGITAL FILE                                                             */
+  /* ======================================================================== */
 
-    setPreviewImages((prev) =>
-      prev.filter((_, i) => i !== index)
+  const handleDigitalFile = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file =
+      e.target.files?.[0];
+
+    if (!file) return;
+
+    setDigitalFile(file);
+  };
+
+  const removeDigitalFile = () => {
+    setDigitalFile(null);
+  };
+
+  /* ======================================================================== */
+  /* FILE ICON                                                                */
+  /* ======================================================================== */
+
+  const getFileIcon = (
+    file: File
+  ) => {
+    const type =
+      file.type.toLowerCase();
+
+    if (type.includes("pdf")) {
+      return (
+        <FileText size={36} />
+      );
+    }
+
+    if (type.includes("video")) {
+      return (
+        <Video size={36} />
+      );
+    }
+
+    if (type.includes("audio")) {
+      return (
+        <Music size={36} />
+      );
+    }
+
+    if (
+      type.includes("zip") ||
+      type.includes("rar") ||
+      type.includes("7z")
+    ) {
+      return (
+        <Archive size={36} />
+      );
+    }
+
+    return (
+      <File size={36} />
     );
   };
 
-  const submit = async (data: ProductForm) => {
-    try {
-      const formData = new FormData();
+  /* ======================================================================== */
+  /* SUBMIT                                                                   */
+  /* ======================================================================== */
 
-      Object.entries(data).forEach(([key, value]) => {
-        formData.append(key, String(value));
-      });
+  const handleSubmit = async (
+    e: FormEvent
+  ) => {
+    e.preventDefault();
 
-      formData.append(
-        "existingImages",
-        JSON.stringify(existingImages)
+    if (!id) {
+      toast.error(
+        "Product ID is missing."
       );
 
-      newImages.forEach((file) => {
-        formData.append("images", file);
-      });
+      return;
+    }
+
+    /* -------------------------------------------------------------- */
+    /* DIGITAL VALIDATION                                             */
+    /* -------------------------------------------------------------- */
+
+    /*
+     * If changing an existing product to DIGITAL,
+     * a digital file must already exist or a new one
+     * must be uploaded.
+     */
+
+    if (
+      form.productType ===
+        "DIGITAL" &&
+      !digitalFile &&
+      !product?.digitalProduct
+        ?.fileUrl
+    ) {
+      toast.error(
+        "Please upload a digital product file."
+      );
+
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      const formData =
+        new FormData();
+
+      /* ------------------------------------------------------------ */
+      /* BASIC                                                        */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "name",
+        form.name
+      );
+
+      formData.append(
+        "productType",
+        form.productType
+      );
+
+      formData.append(
+        "category",
+        form.category
+      );
+
+      if (form.festival) {
+        formData.append(
+          "festival",
+          form.festival
+        );
+      } else {
+        formData.append(
+          "festival",
+          ""
+        );
+      }
+
+      /* ------------------------------------------------------------ */
+      /* DESCRIPTION                                                   */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "shortDescription",
+        form.shortDescription
+      );
+
+      formData.append(
+        "description",
+        form.description
+      );
+
+      /* ------------------------------------------------------------ */
+      /* PRICING                                                       */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "price",
+        form.price
+      );
+
+      formData.append(
+        "discountPrice",
+        form.discountPrice
+      );
+
+      /* ------------------------------------------------------------ */
+      /* STOCK                                                         */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "stock",
+        form.productType ===
+          "DIGITAL"
+          ? "0"
+          : form.stock
+      );
+
+      /* ------------------------------------------------------------ */
+      /* SKU                                                           */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "sku",
+        form.sku
+      );
+
+      /* ------------------------------------------------------------ */
+      /* SETTINGS                                                      */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "featured",
+        String(
+          form.featured
+        )
+      );
+
+      formData.append(
+        "status",
+        form.status
+      );
+
+      /* ------------------------------------------------------------ */
+      /* NEW IMAGES                                                    */
+      /* ------------------------------------------------------------ */
+
+      images.forEach(
+        (image) => {
+          formData.append(
+            "images",
+            image
+          );
+        }
+      );
+
+      /* ------------------------------------------------------------ */
+      /* NEW DIGITAL FILE                                              */
+      /* ------------------------------------------------------------ */
+
+      if (
+        form.productType ===
+          "DIGITAL" &&
+        digitalFile
+      ) {
+        formData.append(
+          "digitalFile",
+          digitalFile
+        );
+      }
+
+      /* ------------------------------------------------------------ */
+      /* UPDATE                                                        */
+      /* ------------------------------------------------------------ */
 
       await api.put(
         `/products/${id}`,
@@ -167,323 +651,842 @@ const EditProduct = () => {
         }
       );
 
-      toast.success("Product updated.");
-
-      navigate("/products");
-    } catch (err: any) {
-      toast.error(
-        err.response?.data?.message ||
-          "Update failed."
+      toast.success(
+        "Product updated successfully."
       );
+
+      /*
+       * Stay ID based for admin.
+       */
+
+      navigate(
+        `/products/${id}`
+      );
+    } catch (error: any) {
+      console.error(
+        "Update product error:",
+        error
+      );
+
+      toast.error(
+        error.response?.data
+          ?.message ||
+          "Unable to update product."
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
+  /* ======================================================================== */
+  /* LOADING                                                                  */
+  /* ======================================================================== */
+
   if (loading) {
     return (
-      <div className="flex h-[70vh] items-center justify-center">
+      <div className="flex min-h-[500px] items-center justify-center text-slate-500">
+        Loading Product...
+      </div>
+    );
+  }
 
-        <Loader2
-          className="animate-spin"
-          size={40}
-        />
+  /* ======================================================================== */
+  /* NOT FOUND                                                                */
+  /* ======================================================================== */
+
+  if (!product) {
+    return (
+      <div className="flex min-h-[500px] flex-col items-center justify-center">
+
+        <h2 className="text-2xl font-bold">
+          Product Not Found
+        </h2>
+
+        <Link
+          to="/products"
+          className="mt-5 rounded-xl bg-slate-900 px-5 py-3 text-white"
+        >
+          Back to Products
+        </Link>
 
       </div>
     );
   }
 
-  return (
-    <div>
+  /* ======================================================================== */
+  /* UI                                                                       */
+  /* ======================================================================== */
 
-      <div className="mb-8">
+  return (
+    <div className="space-y-8">
+
+      {/* ================================================================== */}
+      {/* HEADER                                                             */}
+      {/* ================================================================== */}
+
+      <div>
+
+        <Link
+          to={`/products/${product._id}`}
+          className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"
+        >
+          <ArrowLeft size={16} />
+
+          Back to Product
+        </Link>
 
         <h1 className="text-4xl font-bold">
           Edit Product
         </h1>
 
         <p className="mt-2 text-slate-500">
-          Update your product information.
+          {product.name}
         </p>
 
       </div>
 
+      {/* ================================================================== */}
+      {/* FORM                                                               */}
+      {/* ================================================================== */}
+
       <form
-        onSubmit={handleSubmit(submit)}
+        onSubmit={
+          handleSubmit
+        }
         className="space-y-8"
       >
 
-        {/* Basic */}
+        {/* ================================================================ */}
+        {/* BASIC INFORMATION                                                */}
+        {/* ================================================================ */}
 
-        <div className="rounded-3xl bg-white p-8 shadow-sm">
+        <div className="rounded-3xl border bg-white p-6 shadow-sm">
 
-          <h2 className="mb-6 text-2xl font-semibold">
-            Basic Information
+          <h2 className="mb-6 text-xl font-bold">
+            Product Information
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2">
 
-            <input
-              {...register("name")}
-              placeholder="Product Name"
-              className="h-12 rounded-xl border px-4"
-            />
+            {/* NAME */}
 
-            <input
-              {...register("slug")}
-              placeholder="Slug"
-              className="h-12 rounded-xl border px-4"
-            />
-
-            <select
-              {...register("category")}
-              className="h-12 rounded-xl border px-4"
+            <Field
+              label="Product Name"
+              required
             >
 
-              <option value="">
-                Select Category
-              </option>
+              <input
+                value={
+                  form.name
+                }
+                onChange={(e) =>
+                  updateField(
+                    "name",
+                    e.target.value
+                  )
+                }
+                required
+                className="input"
+              />
 
-              {categories.map((item) => (
-                <option
-                  key={item._id}
-                  value={item._id}
-                >
-                  {item.name}
-                </option>
-              ))}
+            </Field>
 
-            </select>
+            {/* PRODUCT TYPE */}
 
-            <select
-              {...register("festival")}
-              className="h-12 rounded-xl border px-4"
+            <Field
+              label="Product Type"
+              required
             >
 
-              <option value="">
-                Select Festival
-              </option>
-
-              {festivals.map((item) => (
-                <option
-                  key={item._id}
-                  value={item._id}
-                >
-                  {item.name}
-                </option>
-              ))}
-
-            </select>
-
-          </div>
-
-        </div>
-
-        {/* Pricing */}
-
-        <div className="rounded-3xl bg-white p-8 shadow-sm">
-
-          <div className="grid gap-6 md:grid-cols-4">
-
-            <input
-              type="number"
-              {...register("price")}
-              placeholder="Price"
-              className="h-12 rounded-xl border px-4"
-            />
-
-            <input
-              type="number"
-              {...register("mrp")}
-              placeholder="MRP"
-              className="h-12 rounded-xl border px-4"
-            />
-
-            <input
-              type="number"
-              {...register("stock")}
-              placeholder="Stock"
-              className="h-12 rounded-xl border px-4"
-            />
-
-            <select
-              {...register("status")}
-              className="h-12 rounded-xl border px-4"
-            >
-
-              <option value="ACTIVE">
-                ACTIVE
-              </option>
-
-              <option value="DRAFT">
-                DRAFT
-              </option>
-
-              <option value="OUT_OF_STOCK">
-                OUT OF STOCK
-              </option>
-
-            </select>
-
-          </div>
-
-        </div>
-
-        {/* Existing Images */}
-
-        <div className="rounded-3xl bg-white p-8 shadow-sm">
-
-          <h2 className="mb-6 text-xl font-semibold">
-            Existing Images
-          </h2>
-
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-6">
-
-            {existingImages.map((img, index) => (
-              <div
-                key={index}
-                className="relative"
+              <select
+                value={
+                  form.productType
+                }
+                onChange={(e) =>
+                  handleProductTypeChange(
+                    e.target
+                      .value as
+                      | "PHYSICAL"
+                      | "DIGITAL"
+                  )
+                }
+                className="input"
               >
 
-                <img
-                  src={img.url}
-                  className="h-28 w-full rounded-xl object-cover"
+                <option value="PHYSICAL">
+                  Physical Product
+                </option>
+
+                <option value="DIGITAL">
+                  Digital Product
+                </option>
+
+              </select>
+
+            </Field>
+
+            {/* SKU */}
+
+            <Field label="SKU">
+
+              <input
+                value={
+                  form.sku
+                }
+                onChange={(e) =>
+                  updateField(
+                    "sku",
+                    e.target.value
+                  )
+                }
+                className="input uppercase"
+              />
+
+            </Field>
+
+            {/* CATEGORY */}
+
+            <Field
+              label="Category"
+              required
+            >
+
+              <select
+                value={
+                  form.category
+                }
+                onChange={(e) =>
+                  updateField(
+                    "category",
+                    e.target.value
+                  )
+                }
+                required
+                className="input"
+              >
+
+                <option value="">
+                  Select Category
+                </option>
+
+                {categories.map(
+                  (category) => (
+                    <option
+                      key={
+                        category._id
+                      }
+                      value={
+                        category._id
+                      }
+                    >
+                      {
+                        category.name
+                      }
+                    </option>
+                  )
+                )}
+
+              </select>
+
+            </Field>
+
+            {/* FESTIVAL */}
+
+            <Field label="Festival">
+
+              <select
+                value={
+                  form.festival
+                }
+                onChange={(e) =>
+                  updateField(
+                    "festival",
+                    e.target.value
+                  )
+                }
+                className="input"
+              >
+
+                <option value="">
+                  No Festival
+                </option>
+
+                {festivals.map(
+                  (festival) => (
+                    <option
+                      key={
+                        festival._id
+                      }
+                      value={
+                        festival._id
+                      }
+                    >
+                      {
+                        festival.name
+                      }
+                    </option>
+                  )
+                )}
+
+              </select>
+
+            </Field>
+
+          </div>
+
+        </div>
+
+        {/* ================================================================ */}
+        {/* PRICING                                                          */}
+        {/* ================================================================ */}
+
+        <div className="rounded-3xl border bg-white p-6 shadow-sm">
+
+          <h2 className="mb-6 text-xl font-bold">
+            Pricing & Inventory
+          </h2>
+
+          <div className="grid gap-6 md:grid-cols-3">
+
+            {/* PRICE */}
+
+            <Field
+              label="Price"
+              required
+            >
+
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={
+                  form.price
+                }
+                onChange={(e) =>
+                  updateField(
+                    "price",
+                    e.target.value
+                  )
+                }
+                required
+                className="input"
+              />
+
+            </Field>
+
+            {/* DISCOUNT */}
+
+            <Field label="Discount Price">
+
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={
+                  form.discountPrice
+                }
+                onChange={(e) =>
+                  updateField(
+                    "discountPrice",
+                    e.target.value
+                  )
+                }
+                className="input"
+              />
+
+            </Field>
+
+            {/* STOCK */}
+
+            {form.productType ===
+              "PHYSICAL" && (
+              <Field
+                label="Stock"
+                required
+              >
+
+                <input
+                  type="number"
+                  min="0"
+                  value={
+                    form.stock
+                  }
+                  onChange={(e) =>
+                    updateField(
+                      "stock",
+                      e.target.value
+                    )
+                  }
+                  required
+                  className="input"
                 />
+
+              </Field>
+            )}
+
+          </div>
+
+          {form.productType ===
+            "DIGITAL" && (
+            <div className="mt-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-700">
+              Digital products do not require stock.
+            </div>
+          )}
+
+        </div>
+
+        {/* ================================================================ */}
+        {/* DIGITAL FILE                                                     */}
+        {/* ================================================================ */}
+
+        {form.productType ===
+          "DIGITAL" && (
+          <div className="rounded-3xl border bg-white p-6 shadow-sm">
+
+            <h2 className="mb-2 text-xl font-bold">
+              Digital Product
+            </h2>
+
+            <p className="mb-6 text-sm text-slate-500">
+              Upload a new file only if you want to
+              replace the current digital product file.
+            </p>
+
+            {/* CURRENT FILE */}
+
+            {product.digitalProduct
+              ?.fileUrl &&
+              !digitalFile && (
+                <div className="mb-6 rounded-2xl border bg-slate-50 p-5">
+
+                  <div className="flex items-center justify-between">
+
+                    <div className="flex items-center gap-4">
+
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white">
+                        <FileText
+                          size={30}
+                        />
+                      </div>
+
+                      <div>
+
+                        <p className="font-semibold">
+                          Current File
+                        </p>
+
+                        <p className="text-sm text-slate-500">
+                          {
+                            product
+                              .digitalProduct
+                              .fileName
+                          }
+                        </p>
+
+                        {product
+                          .digitalProduct
+                          .fileSize ? (
+                          <p className="mt-1 text-xs text-slate-400">
+                            {(
+                              product
+                                .digitalProduct
+                                .fileSize /
+                              1024 /
+                              1024
+                            ).toFixed(
+                              2
+                            )}{" "}
+                            MB
+                          </p>
+                        ) : null}
+
+                      </div>
+
+                    </div>
+
+                    {product
+                      .digitalProduct
+                      .fileUrl && (
+                      <a
+                        href={
+                          product
+                            .digitalProduct
+                            .fileUrl
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border px-4 py-2 text-sm font-medium hover:bg-white"
+                      >
+                        View File
+                      </a>
+                    )}
+
+                  </div>
+
+                </div>
+              )}
+
+            {/* NEW FILE */}
+
+            {!digitalFile ? (
+              <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 transition hover:border-emerald-500 hover:bg-emerald-50">
+
+                <Upload size={40} />
+
+                <p className="mt-3 font-medium">
+                  Upload New Digital File
+                </p>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  PDF, Video, Audio, Ebook,
+                  ZIP, Document, etc.
+                </p>
+
+                <input
+                  hidden
+                  type="file"
+                  onChange={
+                    handleDigitalFile
+                  }
+                />
+
+              </label>
+            ) : (
+              <div className="flex items-center justify-between rounded-2xl border bg-slate-50 p-5">
+
+                <div className="flex items-center gap-4">
+
+                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white">
+                    {getFileIcon(
+                      digitalFile
+                    )}
+                  </div>
+
+                  <div>
+
+                    <p className="font-semibold">
+                      {
+                        digitalFile.name
+                      }
+                    </p>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      {(
+                        digitalFile.size /
+                        1024 /
+                        1024
+                      ).toFixed(
+                        2
+                      )}{" "}
+                      MB
+                    </p>
+
+                    <p className="mt-1 text-xs text-emerald-600">
+                      New file will replace
+                      the current file.
+                    </p>
+
+                  </div>
+
+                </div>
 
                 <button
                   type="button"
-                  onClick={() =>
-                    removeExistingImage(index)
+                  onClick={
+                    removeDigitalFile
                   }
-                  className="absolute right-2 top-2 rounded-full bg-red-500 p-1 text-white"
+                  className="rounded-full bg-red-500 p-2 text-white hover:bg-red-600"
                 >
-                  <X size={14} />
+                  <X size={18} />
                 </button>
 
               </div>
-            ))}
+            )}
+
+          </div>
+        )}
+
+        {/* ================================================================ */}
+        {/* DESCRIPTION                                                      */}
+        {/* ================================================================ */}
+
+        <div className="rounded-3xl border bg-white p-6 shadow-sm">
+
+          <h2 className="mb-6 text-xl font-bold">
+            Description
+          </h2>
+
+          <div className="space-y-6">
+
+            <Field label="Short Description">
+
+              <textarea
+                value={
+                  form.shortDescription
+                }
+                onChange={(e) =>
+                  updateField(
+                    "shortDescription",
+                    e.target.value
+                  )
+                }
+                rows={3}
+                className="input resize-none"
+              />
+
+            </Field>
+
+            <Field label="Description">
+
+              <textarea
+                value={
+                  form.description
+                }
+                onChange={(e) =>
+                  updateField(
+                    "description",
+                    e.target.value
+                  )
+                }
+                rows={8}
+                className="input resize-y"
+              />
+
+            </Field>
 
           </div>
 
         </div>
 
-        {/* Upload */}
+        {/* ================================================================ */}
+        {/* IMAGES                                                           */}
+        {/* ================================================================ */}
 
-        <div className="rounded-3xl bg-white p-8 shadow-sm">
+        <div className="rounded-3xl border bg-white p-6 shadow-sm">
 
-          <label className="flex h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed">
+          <h2 className="mb-2 text-xl font-bold">
+            Product Images
+          </h2>
 
-            <Upload size={40} />
+          <p className="mb-6 text-sm text-slate-500">
+            Uploading new images will replace the
+            existing product images.
+          </p>
 
-            <p className="mt-3">
-              Upload New Images
+          {/* EXISTING IMAGES */}
+
+          {product.images &&
+            product.images.length >
+              0 && (
+              <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+
+                {product.images.map(
+                  (
+                    image,
+                    index
+                  ) => (
+                    <img
+                      key={index}
+                      src={
+                        image.url
+                      }
+                      alt={
+                        product.name
+                      }
+                      className="aspect-square w-full rounded-2xl object-cover"
+                    />
+                  )
+                )}
+
+              </div>
+            )}
+
+          {/* NEW IMAGES */}
+
+          <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 transition hover:border-emerald-500 hover:bg-emerald-50">
+
+            <Upload size={32} />
+
+            <p className="mt-2 font-medium">
+              Select New Images
+            </p>
+
+            <p className="text-sm text-slate-500">
+              PNG, JPG, WEBP
             </p>
 
             <input
-              hidden
-              multiple
               type="file"
+              multiple
               accept="image/*"
-              onChange={imageChange}
+              hidden
+              onChange={
+                handleImages
+              }
             />
 
           </label>
 
-          <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-6">
+          {images.length >
+            0 && (
+            <p className="mt-3 text-sm text-slate-500">
+              {images.length} new image
+              {images.length > 1
+                ? "s"
+                : ""}{" "}
+              selected.
+            </p>
+          )}
 
-            {previewImages.map((img, index) => (
-              <div
-                key={index}
-                className="relative"
+        </div>
+
+        {/* ================================================================ */}
+        {/* SETTINGS                                                         */}
+        {/* ================================================================ */}
+
+        <div className="rounded-3xl border bg-white p-6 shadow-sm">
+
+          <h2 className="mb-6 text-xl font-bold">
+            Settings
+          </h2>
+
+          <div className="grid gap-6 md:grid-cols-2">
+
+            {/* STATUS */}
+
+            <Field label="Status">
+
+              <select
+                value={
+                  form.status
+                }
+                onChange={(e) =>
+                  updateField(
+                    "status",
+                    e.target.value
+                  )
+                }
+                className="input"
               >
 
-                <img
-                  src={img}
-                  className="h-28 w-full rounded-xl object-cover"
-                />
+                <option value="ACTIVE">
+                  ACTIVE
+                </option>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    removeNewImage(index)
-                  }
-                  className="absolute right-2 top-2 rounded-full bg-red-500 p-1 text-white"
-                >
-                  <X size={14} />
-                </button>
+                <option value="DRAFT">
+                  DRAFT
+                </option>
+
+                <option value="OUT_OF_STOCK">
+                  OUT OF STOCK
+                </option>
+
+              </select>
+
+            </Field>
+
+            {/* FEATURED */}
+
+            <label className="flex items-center gap-3 rounded-xl border p-4">
+
+              <input
+                type="checkbox"
+                checked={
+                  form.featured
+                }
+                onChange={(e) =>
+                  updateField(
+                    "featured",
+                    e.target.checked
+                  )
+                }
+                className="h-5 w-5"
+              />
+
+              <div>
+
+                <p className="font-semibold">
+                  Featured Product
+                </p>
+
+                <p className="text-sm text-slate-500">
+                  Show this product in featured sections.
+                </p>
 
               </div>
-            ))}
+
+            </label>
 
           </div>
 
         </div>
 
-        {/* Description */}
+        {/* ================================================================ */}
+        {/* ACTIONS                                                          */}
+        {/* ================================================================ */}
 
-        <div className="rounded-3xl bg-white p-8 shadow-sm">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 
-          <textarea
-            rows={3}
-            {...register("shortDescription")}
-            placeholder="Short Description"
-            className="mb-5 w-full rounded-xl border p-4"
-          />
-
-          <textarea
-            rows={8}
-            {...register("description")}
-            placeholder="Description"
-            className="w-full rounded-xl border p-4"
-          />
-
-        </div>
-
-        {/* Featured */}
-
-        <div className="rounded-3xl bg-white p-8 shadow-sm">
-
-          <label className="flex items-center gap-3">
-
-            <input
-              type="checkbox"
-              {...register("featured")}
-            />
-
-            Featured Product
-
-          </label>
-
-        </div>
-
-        <div className="flex justify-end gap-4">
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/products")
-            }
-            className="rounded-xl border px-8 py-3"
+          <Link
+            to={`/products/${product._id}`}
+            className="flex items-center justify-center gap-2 rounded-xl border px-6 py-3 font-medium hover:bg-slate-50"
           >
+            <X size={18} />
+
             Cancel
-          </button>
+          </Link>
 
           <button
-            disabled={isSubmitting}
-            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-3 text-white"
+            type="submit"
+            disabled={saving}
+            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
           >
-            {isSubmitting && (
-              <Loader2
-                className="animate-spin"
-                size={18}
-              />
-            )}
 
-            Update Product
+            <Save size={18} />
+
+            {saving
+              ? "Saving..."
+              : "Save Changes"}
 
           </button>
 
         </div>
 
       </form>
+
+    </div>
+  );
+};
+
+/* ========================================================================== */
+/* FIELD COMPONENT                                                            */
+/* ========================================================================== */
+
+const Field = ({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) => {
+  return (
+    <div>
+
+      <label className="mb-2 block text-sm font-medium text-slate-700">
+
+        {label}
+
+        {required && (
+          <span className="ml-1 text-red-500">
+            *
+          </span>
+        )}
+
+      </label>
+
+      {children}
 
     </div>
   );

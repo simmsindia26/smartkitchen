@@ -1,8 +1,12 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  Leaf,
+} from "lucide-react";
 import api from "../../services/api";
 
 interface HeroSlide {
@@ -14,11 +18,11 @@ interface HeroSlide {
   image: {
     url: string;
   };
-  primaryButton: {
+  primaryButton?: {
     text: string;
     link: string;
   };
-  secondaryButton: {
+  secondaryButton?: {
     text: string;
     link: string;
   };
@@ -26,7 +30,6 @@ interface HeroSlide {
   order: number;
 }
 
-// Auto-run interval set to exactly 6 seconds
 const AUTO_TIME = 6000;
 
 const Hero = () => {
@@ -37,247 +40,460 @@ const Hero = () => {
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  /* =========================
+     LOAD SLIDES
+  ========================= */
+
   useEffect(() => {
+    const loadSlides = async () => {
+      try {
+        const res = await api.get("/hero");
+
+        setSlides(res.data.data || []);
+      } catch (error) {
+        console.error("Failed to load hero slides:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadSlides();
   }, []);
 
-  const loadSlides = async () => {
-    try {
-      const res = await api.get("/hero");
-      setSlides(res.data.data || []);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const totalSlides = slides.length;
+  /* =========================
+     AUTOPLAY
+  ========================= */
 
   useEffect(() => {
-    if (totalSlides <= 1 || isPaused) return;
+    if (slides.length <= 1 || isPaused) return;
 
     timerRef.current = setInterval(() => {
-      setCurrent((prev) => (prev === totalSlides - 1 ? 0 : prev + 1));
+      setCurrent((prev) =>
+        prev === slides.length - 1 ? 0 : prev + 1
+      );
     }, AUTO_TIME);
 
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
     };
-  }, [totalSlides, isPaused]);
+  }, [slides.length, isPaused]);
+
+  /* =========================
+     NAVIGATION
+  ========================= */
 
   const nextSlide = () => {
-    setCurrent((prev) => (prev === totalSlides - 1 ? 0 : prev + 1));
+    if (!slides.length) return;
+
+    setCurrent((prev) =>
+      prev === slides.length - 1 ? 0 : prev + 1
+    );
   };
 
   const previousSlide = () => {
-    setCurrent((prev) => (prev === 0 ? totalSlides - 1 : prev - 1));
+    if (!slides.length) return;
+
+    setCurrent((prev) =>
+      prev === 0 ? slides.length - 1 : prev - 1
+    );
   };
 
-  const slide = useMemo(() => slides[current], [slides, current]);
+  /* =========================
+     LOADING
+  ========================= */
 
   if (loading) {
     return (
-      <section className="h-screen flex items-center justify-center bg-[hsl(var(--background))]">
-        <div className="animate-pulse font-display text-lg tracking-widest text-[hsl(var(--primary))] uppercase">
-          Loading Masterpieces...
-        </div>
+      <section className="flex min-h-[500px] items-center justify-center bg-[#FFFDF5]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#294536]/15 border-t-[#6C7E32]" />
       </section>
     );
   }
 
-  if (!slide) return null;
+  if (!slides.length) return null;
+
+  const slide = slides[current];
 
   return (
-    <section 
-      className="relative overflow-hidden bg-[hsl(var(--background))]  pb-16 md:pt-32 md:pb-20"
+    <section
+      className="relative w-full overflow-hidden bg-[#294536]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <AnimatePresence mode="wait">
         <motion.div
           key={slide._id}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.8 }}
-          className="relative min-h-[80vh] md:min-h-[85vh] flex items-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.65 }}
+          className="
+            relative
+            h-[520px]
+            w-full
+            sm:h-[580px]
+            md:h-[640px]
+            lg:h-[700px]
+            xl:h-[720px]
+          "
         >
-          {/* Background Image with Gradient Overlay */}
-         {/* Single Background Image with Responsive Focal Point */}
-          <div className="absolute inset-0">
-            <img
-              src={slide.image.url}
-              alt={slide.title}
-              // Base class (mobile): centers the image.
-              // lg class (desktop): shifts focus to the right to capture the full scene/product.
-              className="h-full w-full object-cover object-center lg:object-right"
-            />
-            {/* Gradient Overlay remains the same to ensure text readability */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/65 to-black/40 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/55 lg:to-black/30" />
-          </div>
+          {/* =========================
+              IMAGE
+          ========================= */}
 
-  
-          <div className="container relative z-20 mx-auto grid items-center gap-8 md:gap-12 px-4 md:px-6 py-8 pt-4 lg:grid-cols-12">
-            
-            {/* LEFT COLUMN: Dynamic Text Content */}
-            <motion.div
-              initial={{ x: -40, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="space-y-4 md:space-y-6 lg:col-span-7"
-            >
-          
+          <motion.img
+            key={slide.image.url}
+            src={slide.image.url}
+            alt={slide.title || "WellDigit wellness"}
+            initial={{ scale: 1.045 }}
+            animate={{ scale: 1 }}
+            transition={{
+              duration: 6,
+              ease: "linear",
+            }}
+            className="
+              absolute
+              inset-0
+              h-full
+              w-full
+              object-cover
+              object-center
+            "
+          />
 
-              {/* Title & Subtitle */}
-              <div className="space-y-2 pt-16">
+          {/* =========================
+              CLEAN OVERLAY
+          ========================= */}
 
+          {/* Overall subtle darkening */}
+          <div className="absolute inset-0 bg-black/10" />
 
-              </div>
+          {/* Left content gradient */}
+          <div
+            className="
+              absolute
+              inset-y-0
+              left-0
+              w-full
+              bg-gradient-to-r
+              from-[#111C15]/75
+              via-[#111C15]/40
+              to-transparent
+              sm:w-[82%]
+              md:w-[70%]
+            "
+          />
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3.5 md:gap-5 pt-2">
-                {slide.primaryButton?.text && (
-                  <Link
-                    to={slide.primaryButton.link}
-                    className="bg-[hsl(var(--primary))] text-center px-6 md:px-8 py-3.5 md:py-4 font-bold uppercase tracking-wider text-white paper-border shadow-paper transition-all hover:bg-[hsl(var(--accent))] hover:scale-105 active:translate-x-1 active:translate-y-1 text-sm md:text-base"
+          {/* Bottom gradient for navigation */}
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/45 to-transparent" />
+
+          {/* =========================
+              CONTENT
+          ========================= */}
+
+          <div className="absolute inset-0 z-10 flex items-center">
+            <div className="mx-auto w-full max-w-[1500px] px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+              <div className="max-w-[620px] text-white">
+                {/* Badge */}
+                {slide.badge && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, delay: 0.15 }}
+                    className="mb-5"
                   >
-                    {slide.primaryButton.text} →
-                  </Link>
-                )}
-
-                {slide.secondaryButton?.text && (
-                  <Link
-                    to={slide.secondaryButton.link}
-                    className="bg-white text-center px-6 md:px-8 py-3.5 md:py-4 font-bold uppercase tracking-wider text-[hsl(var(--primary))] paper-border shadow-paper transition-all hover:bg-[hsl(var(--clay))] hover:text-black hover:scale-105 active:translate-x-1 active:translate-y-1 text-sm md:text-base"
-                  >
-                    {slide.secondaryButton.text}
-                  </Link>
-                )}
-              </div>
-
-              {/* Statistics Panel */}
-              <div className="grid grid-cols-3 gap-2.5 md:gap-4 pt-2 md:pt-8 max-w-xl">
-                <div className="bg-white p-3 md:p-4 text-center paper-border shadow-paper rotate-[-2deg]">
-                  <h3 className="font-display text-xl md:text-3xl font-bold text-[hsl(var(--primary))]">
-                    500+
-                  </h3>
-                  <p className="mt-0.5 md:mt-1 text-[10px] md:text-xs font-bold uppercase tracking-wider text-gray-700">
-                    Recycled
-                  </p>
-                </div>
-
-                <div className="bg-[hsl(var(--clay))] p-3 md:p-4 text-center paper-border shadow-paper rotate-[2deg]">
-                  <h3 className="font-display text-xl md:text-3xl font-bold text-gray-900">
-                    150+
-                  </h3>
-                  <p className="mt-0.5 md:mt-1 text-[10px] md:text-xs font-bold uppercase tracking-wider text-gray-900">
-                    Customers
-                  </p>
-                </div>
-
-                <div className="bg-[hsl(var(--mustard))] p-3 md:p-4 text-center paper-border shadow-paper rotate-[-1deg]">
-                  <h3 className="font-display text-xl md:text-3xl font-bold text-[hsl(var(--primary))]">
-                    20+
-                  </h3>
-                  <p className="mt-0.5 md:mt-1 text-[10px] md:text-xs font-bold uppercase tracking-wider text-gray-900">
-                    Eco Events
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* RIGHT COLUMN: Stacked Paper Image Frame (Visible on Desktop) */}
-            <motion.div
-              initial={{ x: 40, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-              className="relative hidden items-center justify-center lg:flex lg:col-span-5"
-            >
-              <div className="relative w-full max-w-md">
-                {/* Back Paper Frames */}
-                <div className="absolute inset-0 translate-x-6 translate-y-6 rotate-3 bg-[hsl(var(--mustard))] paper-border shadow-paper" />
-                <div className="absolute inset-0 -translate-x-4 translate-y-2 -rotate-2 bg-[hsl(var(--clay))] paper-border shadow-paper" />
-
-                {/* Main Dynamic Image Container */}
-                <div className="relative overflow-hidden bg-white p-3 paper-border shadow-paper-lg rotate-1">
-                  <img
-                    src={slide.image.url}
-                    alt={slide.title}
-                    className="h-[440px] xl:h-[480px] w-full object-cover transition duration-700 hover:scale-105"
-                  />
-                  <div className="border-t-2 border-black bg-white py-3 text-center">
-                    <span className="font-display text-xs font-bold uppercase tracking-[0.25em] text-[hsl(var(--primary))]">
-                      ★ HANDCRAFTED • ECO FRIENDLY ★
+                    <span
+                      className="
+                        inline-flex
+                        items-center
+                        gap-2
+                        rounded-full
+                        border
+                        border-white/25
+                        bg-white/10
+                        px-4
+                        py-2
+                        text-[10px]
+                        font-semibold
+                        uppercase
+                        tracking-[0.18em]
+                        text-white
+                        shadow-lg
+                        backdrop-blur-xl
+                        sm:text-xs
+                      "
+                    >
+                      <Leaf className="h-3.5 w-3.5 text-[#E4D59B]" />
+                      {slide.badge}
                     </span>
-                  </div>
-                </div>
+                  </motion.div>
+                )}
 
-                {/* Floating Animated Badge */}
-                <motion.div
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                  className="absolute -bottom-8 -left-8 flex items-center gap-3 bg-[hsl(var(--accent))] p-4 paper-border shadow-paper rotate-[-4deg]"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center bg-white text-xl paper-border">
-                    ♻
-                  </div>
-                  <div>
-                    <p className="text-xs font-black uppercase tracking-widest text-[hsl(var(--mustard))]">
-                      Sustainable
-                    </p>
-                    <p className="font-display font-bold text-sm text-white">
-                      Recycled Materials
-                    </p>
-                  </div>
-                </motion.div>
+                {/* Title */}
+                {slide.title && (
+                  <motion.h1
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.2 }}
+                    className="
+                      max-w-2xl
+                      font-display
+                      text-4xl
+                      font-semibold
+                      leading-[1.08]
+                      tracking-tight
+                      text-white
+                      drop-shadow-[0_4px_18px_rgba(0,0,0,0.35)]
+                      sm:text-5xl
+                      md:text-6xl
+                      lg:text-7xl
+                    "
+                  >
+                    {slide.title}
+                  </motion.h1>
+                )}
+
+                {/* Subtitle */}
+                {slide.subtitle && (
+                  <motion.p
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                    className="
+                      mt-4
+                      max-w-xl
+                      text-base
+                      font-medium
+                      leading-7
+                      text-white/90
+                      drop-shadow-[0_2px_8px_rgba(0,0,0,0.3)]
+                      sm:text-lg
+                      md:text-xl
+                    "
+                  >
+                    {slide.subtitle}
+                  </motion.p>
+                )}
+
+                {/* Description */}
+                {slide.description && (
+                  <motion.p
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.36 }}
+                    className="
+                      mt-3
+                      hidden
+                      max-w-lg
+                      text-sm
+                      leading-6
+                      text-white/75
+                      md:block
+                    "
+                  >
+                    {slide.description}
+                  </motion.p>
+                )}
+
+                {/* CTA */}
+                {slide.primaryButton?.text && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.42 }}
+                    className="mt-7"
+                  >
+                    <Link
+                      to={slide.primaryButton.link}
+                      className="
+                        group
+                        inline-flex
+                        items-center
+                        gap-3
+                        rounded-full
+                        border
+                        border-white/30
+                        bg-white/90
+                        px-5
+                        py-3
+                        text-sm
+                        font-semibold
+                        text-[#294536]
+                        shadow-[0_10px_30px_rgba(0,0,0,0.18)]
+                        backdrop-blur-xl
+                        transition-all
+                        duration-300
+                        hover:-translate-y-0.5
+                        hover:bg-white
+                        hover:shadow-[0_14px_35px_rgba(0,0,0,0.22)]
+                        sm:px-6
+                        sm:py-3.5
+                      "
+                    >
+                      {slide.primaryButton.text}
+
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#294536] text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <ArrowUpRight size={14} />
+                      </span>
+                    </Link>
+                  </motion.div>
+                )}
+
+                {/* Secondary Button */}
+                {slide.secondaryButton?.text && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.5, delay: 0.48 }}
+                    className="mt-3"
+                  >
+                    <Link
+                      to={slide.secondaryButton.link}
+                      className="
+                        inline-flex
+                        items-center
+                        rounded-full
+                        px-2
+                        py-1
+                        text-xs
+                        font-medium
+                        text-white/80
+                        transition
+                        hover:text-white
+                      "
+                    >
+                      {slide.secondaryButton.text}
+                      <ArrowUpRight
+                        size={13}
+                        className="ml-1"
+                      />
+                    </Link>
+                  </motion.div>
+                )}
               </div>
-            </motion.div>
-
+            </div>
           </div>
         </motion.div>
       </AnimatePresence>
 
-      {/* Slider Navigation Arrows */}
+      {/* =========================
+          PREVIOUS ARROW
+      ========================= */}
+
       {slides.length > 1 && (
-        <>
-          <button
-            onClick={previousSlide}
-            className="absolute left-2 md:left-4 top-1/2 z-35 flex h-10 w-10 md:h-12 md:w-12 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-black/40 text-white backdrop-blur transition hover:bg-white hover:text-black cursor-pointer shadow-lg"
-            aria-label="Previous slide"
-          >
-            <ChevronLeft size={22} />
-          </button>
-          <button
-            onClick={nextSlide}
-            className="absolute right-2 md:right-4 top-1/2 z-35 flex h-10 w-10 md:h-12 md:w-12 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-black/40 text-white backdrop-blur transition hover:bg-white hover:text-black cursor-pointer shadow-lg"
-            aria-label="Next slide"
-          >
-            <ChevronRight size={22} />
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={previousSlide}
+          aria-label="Previous slide"
+          className="
+            absolute
+            left-3
+            top-1/2
+            z-20
+            flex
+            h-9
+            w-9
+            -translate-y-1/2
+            items-center
+            justify-center
+            rounded-full
+            border
+            border-white/25
+            bg-black/15
+            text-white
+            shadow-lg
+            backdrop-blur-xl
+            transition-all
+            duration-300
+            hover:bg-white
+            hover:text-[#294536]
+            sm:left-5
+            sm:h-10
+            sm:w-10
+            md:left-7
+            md:h-11
+            md:w-11
+          "
+        >
+          <ChevronLeft size={20} />
+        </button>
       )}
 
-      {/* Pagination Bullets */}
+      {/* =========================
+          NEXT ARROW
+      ========================= */}
+
       {slides.length > 1 && (
-        <div className="absolute bottom-6 left-1/2 z-35 flex -translate-x-1/2 gap-2.5">
-          {slides.map((_, index) => (
+        <button
+          type="button"
+          onClick={nextSlide}
+          aria-label="Next slide"
+          className="
+            absolute
+            right-3
+            top-1/2
+            z-20
+            flex
+            h-9
+            w-9
+            -translate-y-1/2
+            items-center
+            justify-center
+            rounded-full
+            border
+            border-white/25
+            bg-black/15
+            text-white
+            shadow-lg
+            backdrop-blur-xl
+            transition-all
+            duration-300
+            hover:bg-white
+            hover:text-[#294536]
+            sm:right-5
+            sm:h-10
+            sm:w-10
+            md:right-7
+            md:h-11
+            md:w-11
+          "
+        >
+          <ChevronRight size={20} />
+        </button>
+      )}
+
+      {/* =========================
+          SLIDER DOTS
+      ========================= */}
+
+      {slides.length > 1 && (
+        <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+          {slides.map((item, index) => (
             <button
-              key={index}
+              type="button"
+              key={item._id || index}
               onClick={() => setCurrent(index)}
-              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                current === index
-                  ? "w-8 md:w-10 bg-[hsl(var(--mustard))]"
-                  : "w-2.5 bg-white/60 hover:bg-white"
-              }`}
               aria-label={`Go to slide ${index + 1}`}
+              className={`
+                h-1.5
+                rounded-full
+                transition-all
+                duration-300
+                ${
+                  current === index
+                    ? "w-8 bg-[#C6A548]"
+                    : "w-1.5 bg-white/50 hover:bg-white/80"
+                }
+              `}
             />
           ))}
         </div>
       )}
 
-      {/* Decorative Bottom Paper Strip */}
-      <div className="absolute bottom-0 left-0 h-3 md:h-4 w-full bg-[hsl(var(--paper))] border-t-4 border-[hsl(var(--ink))] z-30 pointer-events-none" />
+      {/* Thin bottom accent */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 h-0.5 bg-gradient-to-r from-transparent via-[#C6A548]/80 to-transparent" />
     </section>
   );
 };

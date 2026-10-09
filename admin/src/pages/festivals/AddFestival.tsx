@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import TiptapEditor from "../../components/editor/TiptapEditor";
 import { Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -35,7 +34,7 @@ const AddFestival = () => {
     },
   });
 
-  const [description, setDescription] = useState("");
+  const [description] = useState("");
 
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);

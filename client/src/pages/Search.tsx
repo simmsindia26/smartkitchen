@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 import { FiSearch } from "react-icons/fi";
-import ProductGrid from "../components/product/ProductGrid";
-
 const products = [
   {
     _id: "1",
@@ -110,23 +108,6 @@ const Search = () => {
 
       <div className="mt-12">
 
-        {filteredProducts.length > 0 ? (
-          <ProductGrid products={filteredProducts} />
-        ) : (
-          <div className="rounded-3xl border bg-white py-24 text-center">
-
-            <FiSearch className="mx-auto text-6xl text-gray-300" />
-
-            <h2 className="mt-6 text-3xl font-semibold">
-              No Products Found
-            </h2>
-
-            <p className="mt-4 text-gray-500">
-              Try searching with another keyword.
-            </p>
-
-          </div>
-        )}
 
       </div>
     </section>

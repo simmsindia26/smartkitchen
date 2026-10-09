@@ -23,7 +23,6 @@ import ProfileDashboard from "../pages/ProfileDashboard";
 import MyOrders from "../pages/MyOrders";
 import OrderDetails from "../pages/OrderDetails";
 import Addresses from "../pages/Addresses";
-import Wishlist from "../pages/Wishlist";
 import OurStory from "../pages/OurStory";
 import NotFoundPage from "../pages/NotFound";
 import ShippingPolicy from "../pages/ShippingPolicy";
@@ -31,10 +30,16 @@ import TermsConditions from "../pages/TermsConditions";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import FAQ from "../pages/FAQ";
 import RefundPolicy from "../pages/RefundPolicy";
-
+import DigitalProducts from "../pages/DigitalProducts";
+import DigitalDownloads from "../pages/DigitalDownloads";
+import PaymentPage from "../pages/PaymentPage";
+import ScrollToTop from "../components/common/ScrollToTop";
+import BookService from "../pages/BookService";
+import MyServices from "../pages/MyServices";
 const AppRoutes = () => {
   return (
     <BrowserRouter>
+     <ScrollToTop />
       <Routes>
 
         {/* Website */}
@@ -67,6 +72,28 @@ const AppRoutes = () => {
           <Route path="/contact" element={<ContactPage />} />
 
           <Route path="/profile" element={<ProfilePage />} />
+          <Route
+  path="/digital-products"
+  element={<DigitalProducts />}
+/>
+<Route
+  path="/profile/digital-products"
+  element={<DigitalDownloads />}
+/>
+<Route
+  path="/payment/:orderId"
+  element={<PaymentPage />}
+/>
+
+<Route
+  path="/book-service"
+  element={<BookService />}
+/>
+
+<Route
+  path="/my-services"
+  element={<MyServices />}
+/>
           
           <Route path="/ourstory" element={<OurStory />}/>
 

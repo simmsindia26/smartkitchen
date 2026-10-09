@@ -5,8 +5,13 @@ import {
   FiPlus,
   FiShare2,
   FiShoppingCart,
+  FiDownload,
+  FiStar,
+  FiSun,
+  FiCheck,
 } from "react-icons/fi";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 import api from "../../services/api";
 
@@ -21,13 +26,25 @@ interface Product {
   featured: boolean;
   rating: number;
   numReviews: number;
+
+  productType: "PHYSICAL" | "DIGITAL";
+
   category?: {
     _id: string;
     name: string;
   };
+
   festival?: {
     _id: string;
     name: string;
+  };
+
+  digitalProduct?: {
+    fileType?: string;
+    fileName?: string;
+    fileUrl?: string;
+    fileSize?: number;
+    duration?: number;
   };
 }
 
@@ -40,7 +57,28 @@ const ProductInfo = ({ product }: Props) => {
   const [loading, setLoading] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
 
+  const navigate = useNavigate();
+
+  /* ---------------------------------------------
+     PRODUCT TYPE / AVAILABILITY
+  --------------------------------------------- */
+
+  const isDigital = product.productType === "DIGITAL";
+
+  // Digital products are always considered available.
+  const isAvailable =
+    isDigital || product.stock > 0;
+
+  /* ---------------------------------------------
+     QUANTITY
+  --------------------------------------------- */
+
   const increase = () => {
+    if (isDigital) {
+      setQuantity((prev) => prev + 1);
+      return;
+    }
+
     if (quantity < product.stock) {
       setQuantity((prev) => prev + 1);
     }
@@ -52,17 +90,56 @@ const ProductInfo = ({ product }: Props) => {
     }
   };
 
+  /* ---------------------------------------------
+     PRICE
+  --------------------------------------------- */
+
   const discount =
-    product.discountPrice > 0
+    product.discountPrice > 0 &&
+    product.price > 0
       ? Math.round(
-          ((product.price - product.discountPrice) / product.price) * 100
+          ((product.price - product.discountPrice) /
+            product.price) *
+            100
         )
       : 0;
 
   const finalPrice =
-    product.discountPrice > 0 ? product.discountPrice : product.price;
+    product.discountPrice > 0
+      ? product.discountPrice
+      : product.price;
+
+  /* ---------------------------------------------
+     ADD TO CART
+  --------------------------------------------- */
 
   const addToCart = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      toast("Please login to add items to your cart.", {
+        icon: "🔒",
+        style: {
+          background: "#294536",
+          color: "#fff",
+          border: "1px solid #294536",
+        },
+      });
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1200);
+
+      return;
+    }
+
+    if (!isAvailable) {
+      toast.error(
+        "This product is currently out of stock."
+      );
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -71,22 +148,56 @@ const ProductInfo = ({ product }: Props) => {
         quantity,
       });
 
-      // Dispatch event to dynamically trigger navbar cart update
       window.dispatchEvent(new Event("cartUpdated"));
 
-      toast.success("Added to cart.");
+      toast.success(
+        isDigital
+          ? "Digital product added to cart."
+          : "Added to cart."
+      );
     } catch (err: any) {
       console.log(err.response?.data);
 
       toast.error(
-        err.response?.data?.message || "Unable to add to cart."
+        err.response?.data?.message ||
+          "Unable to add to cart."
       );
     } finally {
       setLoading(false);
     }
   };
+
+  /* ---------------------------------------------
+     BUY NOW
+  --------------------------------------------- */
 
   const buyNow = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      toast("Please login to continue.", {
+        icon: "🔒",
+        style: {
+          background: "#294536",
+          color: "#fff",
+          border: "1px solid #294536",
+        },
+      });
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1200);
+
+      return;
+    }
+
+    if (!isAvailable) {
+      toast.error(
+        "This product is currently out of stock."
+      );
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -95,20 +206,24 @@ const ProductInfo = ({ product }: Props) => {
         quantity,
       });
 
-      // Dispatch event to dynamically trigger navbar cart update
       window.dispatchEvent(new Event("cartUpdated"));
 
-      window.location.href = "/cart";
+      navigate("/checkout");
     } catch (err: any) {
       console.log(err.response?.data);
 
       toast.error(
-        err.response?.data?.message || "Unable to continue."
+        err.response?.data?.message ||
+          "Unable to process your request."
       );
     } finally {
       setLoading(false);
     }
   };
+
+  /* ---------------------------------------------
+     WISHLIST
+  --------------------------------------------- */
 
   const addToWishlist = async () => {
     try {
@@ -123,12 +238,17 @@ const ProductInfo = ({ product }: Props) => {
       console.log(err.response?.data);
 
       toast.error(
-        err.response?.data?.message || "Unable to add to wishlist."
+        err.response?.data?.message ||
+          "Unable to add to wishlist."
       );
     } finally {
       setWishlistLoading(false);
     }
   };
+
+  /* ---------------------------------------------
+     SHARE
+  --------------------------------------------- */
 
   const shareProduct = async () => {
     try {
@@ -142,7 +262,9 @@ const ProductInfo = ({ product }: Props) => {
         return;
       }
 
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(
+        window.location.href
+      );
 
       toast.success("Product link copied.");
     } catch (err) {
@@ -151,232 +273,654 @@ const ProductInfo = ({ product }: Props) => {
   };
 
   return (
-    <div className="space-y-6 text-[hsl(var(--ink))]">
-      {/* Paper Tag Badges */}
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-6 text-[#294536]">
+
+      {/* =========================================
+          BADGES
+      ========================================== */}
+
+      <div className="flex flex-wrap items-center gap-2">
+
+        {isDigital && (
+          <span
+            className="
+              inline-flex
+              items-center
+              gap-1.5
+              border
+              border-[#C9D7A7]
+              bg-[#EFF5E2]
+              px-3
+              py-1.5
+              text-[10px]
+              font-semibold
+              uppercase
+              tracking-[0.1em]
+              text-[#536A35]
+            "
+          >
+            <FiDownload className="h-3.5 w-3.5" />
+            Digital Product
+          </span>
+        )}
+
         {product.featured && (
-          <span className="bg-[hsl(var(--moss))] text-[hsl(var(--paper))] px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-wider paper-border shadow-paper-sm">
+          <span
+            className="
+              inline-flex
+              items-center
+              gap-1.5
+              border
+              border-[#D8C98C]
+              bg-[#FFF6D9]
+              px-3
+              py-1.5
+              text-[10px]
+              font-semibold
+              uppercase
+              tracking-[0.1em]
+              text-[#78621D]
+            "
+          >
+            <FiSun className="h-3.5 w-3.5" />
             Featured
           </span>
         )}
 
         {discount > 0 && (
-          <span className="bg-[hsl(var(--accent))] text-[hsl(var(--paper))] px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-wider paper-border shadow-paper-sm">
+          <span
+            className="
+              border
+              border-[#D8C98C]
+              bg-[#FFF1C9]
+              px-3
+              py-1.5
+              text-[10px]
+              font-bold
+              uppercase
+              tracking-[0.1em]
+              text-[#78621D]
+            "
+          >
             {discount}% OFF
           </span>
         )}
       </div>
 
-      {/* Main Title */}
-      <h1 className="font-display font-semibold text-3xl sm:text-4xl leading-[1.1] tracking-tight text-[hsl(var(--ink))]">
-        {product.name}
-      </h1>
+      {/* =========================================
+          PRODUCT TITLE
+      ========================================== */}
 
-      {/* Rating & Stock Line */}
-      <div className="flex flex-wrap items-center gap-4 text-sm font-mono">
-        <div className="inline-flex items-center gap-1.5 bg-[hsl(var(--mustard))] px-2.5 py-1 paper-border shadow-paper-sm text-xs font-bold">
-          <span>★</span>
-          <span>{product.rating ? product.rating.toFixed(1) : "0.0"}</span>
-          <span className="text-[hsl(var(--ink))/0.7]">
-            ({product.numReviews || 0})
+      <div>
+        <h1
+          className="
+            text-3xl
+            font-bold
+            leading-[1.15]
+            tracking-tight
+            text-[#294536]
+            sm:text-4xl
+            lg:text-[42px]
+          "
+          style={{
+            fontFamily: "Playfair Display, serif",
+          }}
+        >
+          {product.name}
+        </h1>
+
+        {/* Decorative line */}
+        <div className="mt-4 flex items-center gap-2">
+          <span className="h-0.5 w-10 bg-[#C6A548]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#8CA15C]" />
+          <span className="h-px w-16 bg-[#DDE3CF]" />
+        </div>
+      </div>
+
+      {/* =========================================
+          RATING & AVAILABILITY
+      ========================================== */}
+
+      <div className="flex flex-wrap items-center gap-4">
+
+        {/* Rating */}
+        <div
+          className="
+            inline-flex
+            items-center
+            gap-1.5
+            border
+            border-[#E1DDCB]
+            bg-[#FFFDF5]
+            px-3
+            py-1.5
+          "
+        >
+          <FiStar
+            className="
+              h-4
+              w-4
+              fill-[#C6A548]
+              text-[#C6A548]
+            "
+          />
+
+          <span className="text-sm font-semibold text-[#4F5C49]">
+            {product.rating
+              ? product.rating.toFixed(1)
+              : "0.0"}
+          </span>
+
+          <span className="text-xs text-[#8A8F82]">
+            ({product.numReviews || 0} reviews)
           </span>
         </div>
 
-        {product.stock > 0 ? (
-          <span className="text-[hsl(var(--moss))] font-bold uppercase tracking-wider">
+        {/* Digital availability */}
+        {isDigital ? (
+          <span
+            className="
+              inline-flex
+              items-center
+              gap-2
+              text-xs
+              font-semibold
+              uppercase
+              tracking-[0.08em]
+              text-[#63783E]
+            "
+          >
+            <FiDownload className="h-4 w-4" />
+            Instant Download
+          </span>
+        ) : product.stock > 0 ? (
+          <span
+            className="
+              inline-flex
+              items-center
+              gap-2
+              text-xs
+              font-semibold
+              uppercase
+              tracking-[0.08em]
+              text-[#63783E]
+            "
+          >
+            <span className="h-2 w-2 rounded-full bg-[#7F9B48]" />
             In Stock ({product.stock})
           </span>
         ) : (
-          <span className="text-[hsl(var(--accent))] font-bold uppercase tracking-wider">
+          <span
+            className="
+              inline-flex
+              items-center
+              gap-2
+              text-xs
+              font-semibold
+              uppercase
+              tracking-[0.08em]
+              text-[#A15D4A]
+            "
+          >
+            <span className="h-2 w-2 rounded-full bg-[#A15D4A]" />
             Out of Stock
           </span>
         )}
       </div>
 
-      {/* Clean Price Highlight */}
-      <div className="flex items-baseline gap-4 py-1">
-        <span className="font-display font-black text-4xl text-[hsl(var(--primary))]">
-          ₹{finalPrice}
+      {/* =========================================
+          PRICE
+      ========================================== */}
+
+      <div className="flex items-baseline gap-3 border-y border-[#E8E7DC] py-5">
+
+        <span
+          className="
+            text-3xl
+            font-bold
+            text-[#294536]
+            sm:text-4xl
+          "
+        >
+          ₹{finalPrice.toLocaleString("en-IN")}
         </span>
 
         {product.discountPrice > 0 && (
-          <span className="font-display font-bold text-xl text-[hsl(var(--ink))/0.4] line-through">
-            ₹{product.price}
+          <span
+            className="
+              text-lg
+              font-medium
+              text-[#999D91]
+              line-through
+            "
+          >
+            ₹{product.price.toLocaleString("en-IN")}
+          </span>
+        )}
+
+        {discount > 0 && (
+          <span
+            className="
+              rounded-full
+              bg-[#EFF4DF]
+              px-2.5
+              py-1
+              text-xs
+              font-semibold
+              text-[#60763B]
+            "
+          >
+            Save {discount}%
           </span>
         )}
       </div>
 
-      {/* Clean Borderless Short Description */}
-      <p className="text-base leading-relaxed text-[hsl(var(--ink))/0.85] font-sans">
+      {/* =========================================
+          SHORT DESCRIPTION
+      ========================================== */}
+
+      <p className="text-base leading-7 text-[#687162]">
         {product.shortDescription}
       </p>
 
-      {/* Quantity Selector & Add to Cart */}
-      <div className="pt-2 flex flex-col sm:flex-row items-stretch gap-4">
-        {/* Quantity Control */}
-        <div className="flex items-center justify-between paper-border shadow-paper-sm bg-[hsl(var(--paper))]">
+      {/* =========================================
+          NATURAL PRODUCT MESSAGE
+      ========================================== */}
+
+      {!isDigital && (
+        <div
+          className="
+            flex
+            items-start
+            gap-3
+            border
+            border-[#DCE4C7]
+            bg-[#F5F8EA]
+            p-4
+          "
+        >
+          <FiSun className="mt-0.5 h-5 w-5 shrink-0 text-[#C6A548]" />
+
+          <div>
+            <p className="text-sm font-semibold text-[#294536]">
+              Inspired by nature
+            </p>
+
+            <p className="mt-1 text-xs leading-5 text-[#737A70]">
+              Carefully selected and crafted with a focus
+              on natural wellness and everyday living.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================
+          DIGITAL PRODUCT NOTICE
+      ========================================== */}
+
+      {isDigital && (
+        <div
+          className="
+            flex
+            items-start
+            gap-3
+            border
+            border-[#DCE4C7]
+            bg-[#F5F8EA]
+            p-4
+          "
+        >
+          <FiDownload
+            className="
+              mt-0.5
+              h-5
+              w-5
+              shrink-0
+              text-[#6C7E32]
+            "
+          />
+
+          <div>
+            <p
+              className="
+                text-sm
+                font-semibold
+                text-[#294536]
+              "
+            >
+              Digital Download
+            </p>
+
+            <p
+              className="
+                mt-1
+                text-xs
+                leading-5
+                text-[#737A70]
+              "
+            >
+              No physical shipping is required.
+              Your digital product will be available
+              after your purchase is completed.
+            </p>
+
+            {product.digitalProduct?.fileType && (
+              <p
+                className="
+                  mt-2
+                  text-xs
+                  font-semibold
+                  uppercase
+                  tracking-wider
+                  text-[#64783E]
+                "
+              >
+                Format:{" "}
+                {product.digitalProduct.fileType}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================
+          QUANTITY + ADD TO CART
+      ========================================== */}
+
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+
+        {/* Quantity */}
+        <div
+          className="
+            flex
+            h-[52px]
+            items-center
+            justify-between
+            border
+            border-[#DCDCCF]
+            bg-white
+          "
+        >
           <button
+            type="button"
             onClick={decrease}
             disabled={quantity <= 1}
-            className="p-3.5 hover:bg-[hsl(var(--clay))] transition-colors disabled:opacity-40"
+            className="
+              flex
+              h-full
+              w-12
+              items-center
+              justify-center
+              text-[#536A35]
+              transition-colors
+              hover:bg-[#F1F5E5]
+              disabled:cursor-not-allowed
+              disabled:opacity-40
+            "
             aria-label="Decrease quantity"
           >
-            <FiMinus className="w-4 h-4" />
+            <FiMinus className="h-4 w-4" />
           </button>
 
-          <span className="w-10 text-center font-mono font-bold text-base">
+          <span className="w-10 text-center text-sm font-semibold text-[#294536]">
             {quantity}
           </span>
 
           <button
+            type="button"
             onClick={increase}
-            disabled={quantity >= product.stock}
-            className="p-3.5 hover:bg-[hsl(var(--clay))] transition-colors disabled:opacity-40"
+            disabled={
+              !isDigital &&
+              quantity >= product.stock
+            }
+            className="
+              flex
+              h-full
+              w-12
+              items-center
+              justify-center
+              text-[#536A35]
+              transition-colors
+              hover:bg-[#F1F5E5]
+              disabled:cursor-not-allowed
+              disabled:opacity-40
+            "
             aria-label="Increase quantity"
           >
-            <FiPlus className="w-4 h-4" />
+            <FiPlus className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Add to Cart Button */}
+        {/* Add To Cart */}
         <button
+          type="button"
           onClick={addToCart}
-          disabled={loading || product.stock === 0}
+          disabled={loading || !isAvailable}
           className="
-            flex-1
             flex
+            h-[52px]
+            flex-1
             items-center
             justify-center
-            gap-3
-            bg-[hsl(var(--primary))]
-            text-[hsl(var(--paper))]
-            py-3.5
+            gap-2.5
+            border
+            border-[#294536]
+            bg-[#294536]
             px-6
-            font-mono
-            font-bold
             text-sm
+            font-semibold
             uppercase
-            tracking-wider
-            paper-border
-            shadow-paper
-            hover:bg-[hsl(var(--accent))]
+            tracking-[0.08em]
+            text-white
             transition-all
-            active:translate-x-0.5
-            active:translate-y-0.5
-            active:shadow-none
+            duration-300
+            hover:border-[#6C7E32]
+            hover:bg-[#6C7E32]
             disabled:cursor-not-allowed
             disabled:opacity-50
           "
         >
-          <FiShoppingCart className="w-5 h-5 stroke-[2.5]" />
-          {loading ? "Adding..." : "Add To Cart"}
+          <FiShoppingCart className="h-5 w-5" />
+
+          {loading
+            ? "Adding..."
+            : isDigital
+            ? "Add Digital Product"
+            : "Add To Cart"}
         </button>
       </div>
 
-      {/* Buy Now Button */}
+      {/* =========================================
+          BUY NOW
+      ========================================== */}
+
       <button
+        type="button"
         onClick={buyNow}
-        disabled={loading || product.stock === 0}
+        disabled={loading || !isAvailable}
         className="
+          flex
+          h-[52px]
           w-full
-          bg-[hsl(var(--mustard))]
-          text-[hsl(var(--ink))]
-          py-3.5
+          items-center
+          justify-center
+          gap-2
+          border
+          border-[#C6A548]
+          bg-[#FFF3C9]
           px-6
-          font-mono
-          font-bold
           text-sm
+          font-semibold
           uppercase
-          tracking-wider
-          paper-border
-          shadow-paper
-          hover:bg-[hsl(var(--clay))]
+          tracking-[0.08em]
+          text-[#66531A]
           transition-all
-          active:translate-x-0.5
-          active:translate-y-0.5
-          active:shadow-none
+          duration-300
+          hover:bg-[#F8E7A9]
           disabled:cursor-not-allowed
           disabled:opacity-50
         "
       >
-        Buy Now
+        {isDigital
+          ? "Buy Digital Product"
+          : "Buy Now"}
       </button>
 
-      {/* Clean Metadata Rows */}
-      <div className="border-t border-[hsl(var(--ink))/0.15] pt-4 space-y-2.5 font-mono text-xs">
-        <div className="flex items-center justify-between">
-          <span className="font-bold uppercase text-[hsl(var(--ink))/0.6]">Category</span>
-          <span className="font-semibold text-[hsl(var(--ink))]">{product.category?.name || "-"}</span>
+      {/* =========================================
+          TRUST POINTS
+      ========================================== */}
+
+      <div className="grid grid-cols-1 gap-2 border-y border-[#E8E7DC] py-4 sm:grid-cols-3">
+
+        <div className="flex items-center gap-2 text-xs text-[#697265]">
+          <FiCheck className="h-4 w-4 shrink-0 text-[#718B43]" />
+          Quality checked
         </div>
 
-        {product.festival?.name && (
-          <div className="flex items-center justify-between">
-            <span className="font-bold uppercase text-[hsl(var(--ink))/0.6]">Festival</span>
-            <span className="font-semibold text-[hsl(var(--ink))]">{product.festival.name}</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2 text-xs text-[#697265]">
+          <FiSun className="h-4 w-4 shrink-0 text-[#C6A548]" />
+          Nature inspired
+        </div>
 
-        <div className="flex items-center justify-between">
-          <span className="font-bold uppercase text-[hsl(var(--ink))/0.6]">SKU</span>
-          <span className="font-semibold text-[hsl(var(--ink))]">{product.sku}</span>
+        <div className="flex items-center gap-2 text-xs text-[#697265]">
+          <FiHeart className="h-4 w-4 shrink-0 text-[#9A6E5A]" />
+          Made with care
         </div>
       </div>
 
-      {/* Secondary Actions: Wishlist & Share */}
-      <div className="flex gap-4 pt-1">
+      {/* =========================================
+          PRODUCT METADATA
+      ========================================== */}
+
+      <div className="space-y-3 text-sm">
+
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+            Product Type
+          </span>
+
+          <span className="text-right font-medium text-[#40533F]">
+            {isDigital ? "Digital" : "Physical"}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+            Category
+          </span>
+
+          <span className="text-right font-medium text-[#40533F]">
+            {product.category?.name || "-"}
+          </span>
+        </div>
+
+        {product.festival?.name && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+              Festival
+            </span>
+
+            <span className="text-right font-medium text-[#40533F]">
+              {product.festival.name}
+            </span>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+            SKU
+          </span>
+
+          <span className="text-right font-medium text-[#40533F]">
+            {product.sku || "-"}
+          </span>
+        </div>
+
+        {isDigital &&
+          product.digitalProduct?.fileType && (
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+                File Type
+              </span>
+
+              <span className="text-right font-medium text-[#40533F]">
+                {product.digitalProduct.fileType}
+              </span>
+            </div>
+          )}
+      </div>
+
+      {/* =========================================
+          WISHLIST + SHARE
+      ========================================== */}
+
+      <div className="flex gap-3 pt-1">
+
+        {/* Wishlist */}
         <button
+          type="button"
           onClick={addToWishlist}
           disabled={wishlistLoading}
           className="
-            flex-1
             flex
+            h-11
+            flex-1
             items-center
             justify-center
             gap-2
-            bg-[hsl(var(--paper))]
-            text-[hsl(var(--ink))]
-            py-2.5
+            border
+            border-[#DCDCCF]
+            bg-white
             px-4
-            font-mono
             text-xs
-            font-bold
+            font-semibold
             uppercase
-            tracking-wider
-            paper-border
-            shadow-paper-sm
-            hover:bg-[hsl(var(--clay))]
+            tracking-[0.08em]
+            text-[#53624F]
             transition-all
+            duration-200
+            hover:border-[#BFCB9F]
+            hover:bg-[#F5F8EA]
+            hover:text-[#536A35]
+            disabled:cursor-not-allowed
             disabled:opacity-50
           "
         >
-          <FiHeart className="w-4 h-4" />
-          {wishlistLoading ? "Adding..." : "Wishlist"}
+          <FiHeart className="h-4 w-4" />
+
+          {wishlistLoading
+            ? "Adding..."
+            : "Wishlist"}
         </button>
 
+        {/* Share */}
         <button
+          type="button"
           onClick={shareProduct}
           className="
-            flex-1
             flex
+            h-11
+            flex-1
             items-center
             justify-center
             gap-2
-            bg-[hsl(var(--paper))]
-            text-[hsl(var(--ink))]
-            py-2.5
+            border
+            border-[#DCDCCF]
+            bg-white
             px-4
-            font-mono
             text-xs
-            font-bold
+            font-semibold
             uppercase
-            tracking-wider
-            paper-border
-            shadow-paper-sm
-            hover:bg-[hsl(var(--clay))]
+            tracking-[0.08em]
+            text-[#53624F]
             transition-all
+            duration-200
+            hover:border-[#BFCB9F]
+            hover:bg-[#F5F8EA]
+            hover:text-[#536A35]
           "
         >
-          <FiShare2 className="w-4 h-4" />
+          <FiShare2 className="h-4 w-4" />
           Share
         </button>
       </div>

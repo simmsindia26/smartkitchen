@@ -16,8 +16,11 @@ router.use(protect);
 
 router.get("/", getCart);
 
-router.post("/", addToCart);
-
+router.post(
+  "/",
+  protect,
+  addToCart
+);
 router.put("/", updateCart);
 
 router.delete("/:productId", removeFromCart);

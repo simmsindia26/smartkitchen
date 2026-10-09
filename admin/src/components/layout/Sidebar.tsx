@@ -104,7 +104,7 @@ const Sidebar = ({ open, onClose }: SidebarProps) => {
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-slate-800 bg-[#0F172A] transition-all duration-300
+        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-slate-100 bg-white/90 backdrop-blur-xl transition-all duration-300
         ${
           open
             ? "translate-x-0"
@@ -112,7 +112,7 @@ const Sidebar = ({ open, onClose }: SidebarProps) => {
         }`}
       >
         {/* Logo */}
-        <div className="flex h-20 items-center justify-between border-b border-slate-800 px-6">
+        <div className="flex h-20 items-center justify-between border-b border-slate-100 px-6">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-emerald-600 p-3">
               <Leaf className="text-white" size={22} />

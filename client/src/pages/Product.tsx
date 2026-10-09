@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { FiAlertCircle, FiSun } from "react-icons/fi";
 
 import ProductService from "../services/product.services";
 
@@ -11,7 +12,7 @@ import ProductReviews from "../components/product/ProductReviews";
 import RelatedProducts from "../components/product/RelatedProducts";
 
 const Product = () => {
-  const { slug } = useParams();
+  const { slug } = useParams<{ slug: string }>();
 
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -19,51 +20,164 @@ const Product = () => {
   useEffect(() => {
     if (slug) {
       fetchProduct();
+    } else {
+      setProduct(null);
+      setLoading(false);
     }
   }, [slug]);
 
   const fetchProduct = async () => {
     try {
+      setLoading(true);
+
       const res = await ProductService.getProduct(slug!);
+
       setProduct(res.data.data);
+    } catch (error) {
+      console.error("Failed to load product:", error);
+      setProduct(null);
     } finally {
       setLoading(false);
     }
   };
 
+  /* --------------------------------
+     Loading State
+  -------------------------------- */
+
   if (loading) {
     return (
-      <div className="container mx-auto px-4 pt-32 pb-20 flex justify-center items-center">
-        <p className="font-mono font-bold text-lg uppercase tracking-wider text-[hsl(var(--ink))] animate-pulse">
-          Loading Details...
-        </p>
-      </div>
+      <main className="min-h-screen bg-[#FFFDF5]">
+        <div className="container mx-auto px-4 pb-20 pt-28 md:pt-36">
+          <div className="mx-auto max-w-md text-center">
+            {/* Icon */}
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+              <FiSun
+                size={28}
+                className="animate-pulse"
+              />
+            </div>
+
+            {/* Loading Text */}
+            <h1 className="mt-6 font-display text-2xl font-bold text-[#294536]">
+              Preparing Your Product
+            </h1>
+
+            <p className="mt-2 text-sm text-[#737A70]">
+              Please wait while we gather the product details for you.
+            </p>
+
+            {/* Loading Indicator */}
+            <div className="mx-auto mt-6 h-1.5 w-40 overflow-hidden rounded-full bg-[#E8E7DC]">
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-[#6C7E32]" />
+            </div>
+          </div>
+        </div>
+      </main>
     );
   }
+
+  /* --------------------------------
+     Product Not Found
+  -------------------------------- */
 
   if (!product) {
     return (
-      <div className="container mx-auto px-4 pt-32 pb-20 text-center">
-        <p className="font-mono font-bold text-lg uppercase tracking-wider text-[hsl(var(--ink))]">
-          Product not found.
-        </p>
-      </div>
+      <main className="min-h-screen bg-[#FFFDF5]">
+        <div className="container mx-auto px-4 pb-20 pt-28 md:pt-36">
+          <div className="mx-auto max-w-lg rounded-2xl border border-[#E4E2D5] bg-white px-6 py-12 text-center">
+            {/* Icon */}
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF3C9] text-[#C6A548]">
+              <FiAlertCircle size={28} />
+            </div>
+
+            <h1 className="mt-6 font-display text-2xl font-bold text-[#294536]">
+              Product Not Found
+            </h1>
+
+            <p className="mt-3 text-sm leading-6 text-[#737A70]">
+              We couldn't find the product you're looking for. It may have
+              been removed, moved, or is currently unavailable.
+            </p>
+
+            <div className="mx-auto mt-6 flex items-center justify-center gap-3">
+              <span className="h-px w-10 bg-[#E4E2D5]" />
+
+              <FiSun
+                size={16}
+                className="text-[#C6A548]"
+              />
+
+              <span className="h-px w-10 bg-[#E4E2D5]" />
+            </div>
+          </div>
+        </div>
+      </main>
     );
   }
 
-  return (
-    <section className="container mx-auto px-4 pt-4 pb-12 md:pt-32 md:pb-16 space-y-16">
-      {/* Top Product Section: Gallery & Purchase Details */}
-      <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
-        <ProductGallery images={product.images} />
-        <ProductInfo product={product} />
-      </div>
+  /* --------------------------------
+     Product Page
+  -------------------------------- */
 
-      <ProductDescription description={product.description} />
-      <ProductReviews productId={product._id} />
-      <ProductReviewForm productId={product._id} />
-      <RelatedProducts category={product.category?._id || product.category} />
-    </section>
+  return (
+    <main className="min-h-screen bg-[#FFFDF5]">
+      <section className="container mx-auto px-4 pb-16 pt-24 md:pb-20 md:pt-32">
+
+        {/* =========================================
+            TOP PRODUCT SECTION
+        ========================================= */}
+
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+          {/* Product Gallery */}
+          <ProductGallery
+            images={product.images || []}
+          />
+
+          {/* Product Information */}
+          <ProductInfo
+            product={product}
+          />
+        </div>
+
+        {/* =========================================
+            PRODUCT DESCRIPTION
+        ========================================= */}
+
+        <ProductDescription
+          description={product.description || ""}
+          productType={product.productType || "PHYSICAL"}
+        />
+
+        {/* =========================================
+            CUSTOMER REVIEWS
+        ========================================= */}
+
+        <ProductReviews
+          productId={product._id}
+        />
+
+        {/* =========================================
+            WRITE A REVIEW
+        ========================================= */}
+
+        <ProductReviewForm
+          productId={product._id}
+        />
+
+        {/* =========================================
+            RELATED PRODUCTS
+        ========================================= */}
+
+        <RelatedProducts
+          category={
+            product.category?._id ||
+            product.category ||
+            ""
+          }
+        />
+      </section>
+    </main>
   );
 };
 

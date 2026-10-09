@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import {
+  useNavigate,
+  useParams,
+  Link,
+} from "react-router-dom";
 import {
   ArrowLeft,
   Mail,
@@ -17,32 +21,33 @@ import api from "../../services/api";
 
 interface Address {
   _id: string;
-
   name: string;
-
   phone: string;
-
   address: string;
-
   city: string;
-
   state: string;
-
   country: string;
-
   pincode: string;
-
   isDefault: boolean;
 }
 
 interface Order {
   _id: string;
 
-  orderNumber: string;
+  /*
+   * Your current Order model uses _id.
+   * orderNumber / totalAmount / paymentStatus
+   * are supported if your API provides them.
+   */
+  orderNumber?: string;
 
-  totalAmount: number;
+  total?: number;
 
-  paymentStatus: string;
+  totalAmount?: number;
+
+  paymentMethod?: string;
+
+  paymentStatus?: string;
 
   status: string;
 
@@ -52,7 +57,11 @@ interface Order {
 interface Customer {
   _id: string;
 
-  name: string;
+  firstName?: string;
+
+  lastName?: string;
+
+  name?: string;
 
   email: string;
 
@@ -60,7 +69,9 @@ interface Customer {
 
   avatar?: string;
 
-  status: "ACTIVE" | "BLOCKED";
+  isActive?: boolean;
+
+  status?: "ACTIVE" | "BLOCKED";
 
   totalOrders: number;
 
@@ -86,57 +97,136 @@ const CustomerDetails = () => {
   const [customer, setCustomer] =
     useState<Customer | null>(null);
 
-  useEffect(() => {
-    loadCustomer();
-  }, []);
+  /* ============================================================
+     LOAD CUSTOMER
+  ============================================================ */
 
   const loadCustomer = async () => {
+    if (!id) {
+      toast.error(
+        "Customer ID is missing."
+      );
+
+      navigate("/customers");
+
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const res = await api.get(
-        `/customers/${id}`
+      /*
+       * CUSTOMER DETAILS USES ID
+       *
+       * GET /api/customers/:id
+       */
+
+      const res =
+        await api.get(
+          `/customers/${id}`
+        );
+
+      console.log(
+        "CUSTOMER DETAILS:",
+        res.data
       );
 
-      setCustomer(res.data.data);
-    } catch {
-      toast.error("Unable to load customer.");
+      const data =
+        res.data?.data;
+
+      if (data?.customer) {
+        setCustomer(
+          data.customer
+        );
+      } else {
+        setCustomer(data);
+      }
+
+    } catch (error: any) {
+      console.error(
+        "Load customer error:",
+        error
+      );
+
+      toast.error(
+        error.response?.data?.message ||
+          "Unable to load customer."
+      );
 
       navigate("/customers");
+
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadCustomer();
+  }, [id]);
+
+  /* ============================================================
+     LOADING
+  ============================================================ */
+
   if (loading) {
     return (
       <div className="flex h-[70vh] items-center justify-center">
 
-        Loading...
+        <div className="text-slate-500">
+          Loading customer...
+        </div>
 
       </div>
     );
   }
 
-  if (!customer) return null;
+  if (!customer) {
+    return null;
+  }
+
+  const fullName =
+    customer.name ||
+    `${customer.firstName || ""} ${
+      customer.lastName || ""
+    }`.trim() ||
+    "Customer";
+
+  const customerStatus =
+    customer.status ||
+    (customer.isActive !== false
+      ? "ACTIVE"
+      : "BLOCKED");
+
+  /* ============================================================
+     PAGE
+  ============================================================ */
 
   return (
     <div className="space-y-8">
 
+      {/* ========================================================
+          HEADER
+      ======================================================== */}
+
       <div className="flex items-center gap-4">
 
         <button
+          type="button"
           onClick={() =>
             navigate("/customers")
           }
-          className="rounded-xl border p-3 hover:bg-slate-100"
+          className="rounded-xl border border-slate-200 p-3 transition hover:bg-slate-100"
         >
-          <ArrowLeft size={20} />
+
+          <ArrowLeft
+            size={20}
+          />
+
         </button>
 
         <div>
 
-          <h1 className="text-4xl font-bold">
+          <h1 className="text-4xl font-bold text-slate-900">
             Customer Details
           </h1>
 
@@ -148,38 +238,68 @@ const CustomerDetails = () => {
 
       </div>
 
+      {/* ========================================================
+          MAIN
+      ======================================================== */}
+
       <div className="grid gap-8 lg:grid-cols-3">
 
+        {/* ======================================================
+            LEFT
+        ====================================================== */}
+
         <div className="space-y-8">
+
+          {/* PROFILE */}
 
           <div className="rounded-3xl bg-white p-8 shadow-sm">
 
             <div className="flex flex-col items-center">
 
-              <img
-                src={
-                  customer.avatar ||
-                  "/images/avatar.png"
-                }
-                className="h-32 w-32 rounded-full border object-cover"
-              />
+              {customer.avatar ? (
+
+                <img
+                  src={
+                    customer.avatar
+                  }
+                  alt={fullName}
+                  className="h-32 w-32 rounded-full border object-cover"
+                />
+
+              ) : (
+
+                <div className="flex h-32 w-32 items-center justify-center rounded-full bg-emerald-100 text-4xl font-bold text-emerald-700">
+
+                  {fullName
+                    .charAt(0)
+                    .toUpperCase()}
+
+                </div>
+
+              )}
 
               <h2 className="mt-5 text-2xl font-bold">
-                {customer.name}
+                {fullName}
               </h2>
 
               <span
                 className={`mt-3 rounded-full px-4 py-1 text-xs font-semibold ${
-                  customer.status ===
+                  customerStatus ===
                   "ACTIVE"
                     ? "bg-emerald-100 text-emerald-700"
                     : "bg-red-100 text-red-700"
                 }`}
               >
-                {customer.status}
+
+                {
+                  customerStatus
+                }
+
               </span>
 
             </div>
+
+            {/* CONTACT */}
 
             <div className="mt-8 space-y-4">
 
@@ -190,7 +310,7 @@ const CustomerDetails = () => {
                   className="text-slate-500"
                 />
 
-                <span>
+                <span className="break-all">
                   {customer.email}
                 </span>
 
@@ -220,7 +340,9 @@ const CustomerDetails = () => {
                   Joined{" "}
                   {new Date(
                     customer.createdAt
-                  ).toLocaleDateString()}
+                  ).toLocaleDateString(
+                    "en-IN"
+                  )}
                 </span>
 
               </div>
@@ -229,13 +351,21 @@ const CustomerDetails = () => {
 
           </div>
 
+          {/* ====================================================
+              STATISTICS
+          ==================================================== */}
+
           <div className="grid gap-5">
+
+            {/* ORDERS */}
 
             <div className="rounded-3xl bg-white p-6 shadow-sm">
 
               <div className="flex items-center gap-3">
 
-                <ShoppingBag className="text-emerald-600" />
+                <ShoppingBag
+                  className="text-emerald-600"
+                />
 
                 <div>
 
@@ -244,7 +374,12 @@ const CustomerDetails = () => {
                   </p>
 
                   <h3 className="text-3xl font-bold">
-                    {customer.totalOrders}
+
+                    {
+                      customer.totalOrders ??
+                      0
+                    }
+
                   </h3>
 
                 </div>
@@ -253,11 +388,15 @@ const CustomerDetails = () => {
 
             </div>
 
+            {/* SPENT */}
+
             <div className="rounded-3xl bg-white p-6 shadow-sm">
 
               <div className="flex items-center gap-3">
 
-                <Wallet className="text-blue-600" />
+                <Wallet
+                  className="text-blue-600"
+                />
 
                 <div>
 
@@ -266,10 +405,15 @@ const CustomerDetails = () => {
                   </p>
 
                   <h3 className="text-3xl font-bold">
+
                     ₹
-                    {customer.totalSpent.toLocaleString(
+                    {(
+                      customer.totalSpent ??
+                      0
+                    ).toLocaleString(
                       "en-IN"
                     )}
+
                   </h3>
 
                 </div>
@@ -278,11 +422,15 @@ const CustomerDetails = () => {
 
             </div>
 
+            {/* WISHLIST */}
+
             <div className="rounded-3xl bg-white p-6 shadow-sm">
 
               <div className="flex items-center gap-3">
 
-                <Shield className="text-orange-600" />
+                <Shield
+                  className="text-orange-600"
+                />
 
                 <div>
 
@@ -291,7 +439,12 @@ const CustomerDetails = () => {
                   </p>
 
                   <h3 className="text-3xl font-bold">
-                    {customer.wishlistCount}
+
+                    {
+                      customer.wishlistCount ??
+                      0
+                    }
+
                   </h3>
 
                 </div>
@@ -304,14 +457,23 @@ const CustomerDetails = () => {
 
         </div>
 
+        {/* ======================================================
+            RIGHT
+        ====================================================== */}
+
         <div className="space-y-8 lg:col-span-2">
-                      {/* Addresses */}
+
+          {/* ====================================================
+              ADDRESSES
+          ==================================================== */}
 
           <div className="rounded-3xl bg-white p-8 shadow-sm">
 
             <div className="mb-6 flex items-center gap-2">
 
-              <MapPin size={22} />
+              <MapPin
+                size={22}
+              />
 
               <h2 className="text-2xl font-semibold">
                 Saved Addresses
@@ -321,50 +483,73 @@ const CustomerDetails = () => {
 
             <div className="grid gap-5 md:grid-cols-2">
 
-              {customer.addresses.length > 0 ? (
+              {customer.addresses?.length >
+              0 ? (
 
-                customer.addresses.map((address) => (
+                customer.addresses.map(
+                  (address) => (
 
-                  <div
-                    key={address._id}
-                    className="rounded-2xl border p-5"
-                  >
+                    <div
+                      key={
+                        address._id
+                      }
+                      className="rounded-2xl border p-5"
+                    >
 
-                    <div className="mb-4 flex items-center justify-between">
+                      <div className="mb-4 flex items-center justify-between">
 
-                      <h4 className="font-semibold">
-                        {address.name}
-                      </h4>
+                        <h4 className="font-semibold">
+                          {
+                            address.name
+                          }
+                        </h4>
 
-                      {address.isDefault && (
+                        {address.isDefault && (
 
-                        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-                          Default
-                        </span>
+                          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                            Default
+                          </span>
 
-                      )}
+                        )}
+
+                      </div>
+
+                      <p className="text-sm text-slate-600">
+                        {
+                          address.phone
+                        }
+                      </p>
+
+                      <p className="mt-3 text-sm text-slate-600">
+                        {
+                          address.address
+                        }
+                      </p>
+
+                      <p className="text-sm text-slate-600">
+                        {
+                          address.city
+                        }
+                        ,{" "}
+                        {
+                          address.state
+                        }
+                      </p>
+
+                      <p className="text-sm text-slate-600">
+                        {
+                          address.country
+                        }{" "}
+                        -{" "}
+                        {
+                          address.pincode
+                        }
+                      </p>
 
                     </div>
 
-                    <p className="text-sm text-slate-600">
-                      {address.phone}
-                    </p>
-
-                    <p className="mt-3 text-sm text-slate-600">
-                      {address.address}
-                    </p>
-
-                    <p className="text-sm text-slate-600">
-                      {address.city}, {address.state}
-                    </p>
-
-                    <p className="text-sm text-slate-600">
-                      {address.country} - {address.pincode}
-                    </p>
-
-                  </div>
-
-                ))
+                  )
+                )
 
               ) : (
 
@@ -380,11 +565,13 @@ const CustomerDetails = () => {
 
           </div>
 
-          {/* Orders */}
+          {/* ====================================================
+              ORDERS
+          ==================================================== */}
 
           <div className="rounded-3xl bg-white p-8 shadow-sm">
 
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6">
 
               <h2 className="text-2xl font-semibold">
                 Recent Orders
@@ -394,7 +581,7 @@ const CustomerDetails = () => {
 
             <div className="overflow-x-auto">
 
-              <table className="w-full">
+              <table className="w-full min-w-[700px]">
 
                 <thead className="border-b">
 
@@ -426,89 +613,134 @@ const CustomerDetails = () => {
 
                 <tbody>
 
-                  {customer.orders.length > 0 ? (
+                  {customer.orders?.length >
+                  0 ? (
 
-                    customer.orders.map((order) => (
+                    customer.orders.map(
+                      (order) => {
 
-                      <tr
-                        key={order._id}
-                        className="border-b"
-                      >
+                        const amount =
+                          order.total ??
+                          order.totalAmount ??
+                          0;
 
-                        <td className="py-5">
+                        const payment =
+                          order.paymentStatus ??
+                          order.paymentMethod ??
+                          "N/A";
 
-                          <div>
+                        const orderLabel =
+                          order.orderNumber ||
+                          order._id
+                            .slice(-8)
+                            .toUpperCase();
 
-                            <h4 className="font-semibold">
-                              #{order.orderNumber}
-                            </h4>
+                        return (
 
-                            <p className="text-sm text-slate-500">
-                              {new Date(
-                                order.createdAt
-                              ).toLocaleDateString()}
-                            </p>
-
-                          </div>
-
-                        </td>
-
-                        <td className="text-center font-semibold">
-
-                          ₹
-                          {order.totalAmount.toLocaleString(
-                            "en-IN"
-                          )}
-
-                        </td>
-
-                        <td className="text-center">
-
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              order.paymentStatus ===
-                              "PAID"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-yellow-100 text-yellow-700"
-                            }`}
+                          <tr
+                            key={
+                              order._id
+                            }
+                            className="border-b"
                           >
-                            {order.paymentStatus}
-                          </span>
 
-                        </td>
+                            {/* ORDER */}
 
-                        <td className="text-center">
+                            <td className="py-5">
 
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              order.status ===
-                              "DELIVERED"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : order.status ===
-                                  "CANCELLED"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-blue-100 text-blue-700"
-                            }`}
-                          >
-                            {order.status}
-                          </span>
+                              <div>
 
-                        </td>
+                                <h4 className="font-semibold">
+                                  #
+                                  {
+                                    orderLabel
+                                  }
+                                </h4>
 
-                        <td className="text-center">
+                                <p className="text-sm text-slate-500">
+                                  {new Date(
+                                    order.createdAt
+                                  ).toLocaleDateString(
+                                    "en-IN"
+                                  )}
+                                </p>
 
-                          <Link
-                            to={`/orders/${order._id}`}
-                            className="inline-flex rounded-lg p-2 hover:bg-slate-100"
-                          >
-                            <Eye size={18} />
-                          </Link>
+                              </div>
 
-                        </td>
+                            </td>
 
-                      </tr>
+                            {/* AMOUNT */}
 
-                    ))
+                            <td className="text-center font-semibold">
+
+                              ₹
+                              {amount.toLocaleString(
+                                "en-IN"
+                              )}
+
+                            </td>
+
+                            {/* PAYMENT */}
+
+                            <td className="text-center">
+
+                              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+
+                                {
+                                  payment
+                                }
+
+                              </span>
+
+                            </td>
+
+                            {/* STATUS */}
+
+                            <td className="text-center">
+
+                              <span
+                                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                  order.status ===
+                                  "DELIVERED"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : order.status ===
+                                      "CANCELLED"
+                                    ? "bg-red-100 text-red-700"
+                                    : "bg-blue-100 text-blue-700"
+                                }`}
+                              >
+
+                                {
+                                  order.status
+                                }
+
+                              </span>
+
+                            </td>
+
+                            {/* ACTION */}
+
+                            <td className="text-center">
+
+                              <Link
+                                to={`/orders/${order._id}`}
+                                title="View Order"
+                                className="inline-flex rounded-lg p-2 transition hover:bg-slate-100"
+                              >
+
+                                <Eye
+                                  size={18}
+                                />
+
+                              </Link>
+
+                            </td>
+
+                          </tr>
+
+                        );
+                      }
+                    )
 
                   ) : (
 
@@ -518,7 +750,9 @@ const CustomerDetails = () => {
                         colSpan={5}
                         className="py-10 text-center text-slate-500"
                       >
+
                         No Orders Found
+
                       </td>
 
                     </tr>

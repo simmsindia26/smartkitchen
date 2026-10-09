@@ -5,40 +5,47 @@ import {
   FiPlus,
   FiStar,
   FiTrash2,
+  FiX,
+  FiCheck,
+  FiHome,
+  FiBriefcase,
 } from "react-icons/fi";
 import { toast } from "sonner";
-
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 interface Address {
   _id: string;
-
   fullName: string;
-
   phone: string;
-
   email: string;
-
   addressLine1: string;
-
   addressLine2: string;
-
   landmark: string;
-
   city: string;
-
   state: string;
-
   country: string;
-
   pincode: string;
-
   type: "HOME" | "WORK" | "OTHER";
-
   isDefault: boolean;
 }
 
-const emptyAddress = {
+interface AddressForm {
+  fullName: string;
+  phone: string;
+  email: string;
+  addressLine1: string;
+  addressLine2: string;
+  landmark: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string;
+  type: "HOME" | "WORK" | "OTHER";
+  isDefault: boolean;
+}
+
+const emptyAddress: AddressForm = {
   fullName: "",
   phone: "",
   email: "",
@@ -54,18 +61,13 @@ const emptyAddress = {
 };
 
 const Addresses = () => {
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState<Address | null>(null);
+  const [form, setForm] = useState<AddressForm>(emptyAddress);
+  const [saving, setSaving] = useState(false);
 
-  const [addresses, setAddresses] =
-    useState<Address[]>([]);
-
-  const [showModal, setShowModal] =
-    useState(false);
-
-  const [editing, setEditing] =
-    useState<Address | null>(null);
-
-  const [form, setForm] =
-    useState<any>(emptyAddress);
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadAddresses();
@@ -73,582 +75,645 @@ const Addresses = () => {
 
   const loadAddresses = async () => {
     try {
-
-      const res =
-        await api.get("/addresses");
-
-      setAddresses(
-        res.data.data || []
-      );
-
+      const res = await api.get("/addresses");
+      setAddresses(res.data.data || []);
     } catch {
-
-      toast.error(
-        "Unable to load addresses."
-      );
-
+      toast.error("Unable to load addresses.");
     }
   };
 
   const openCreate = () => {
-
     setEditing(null);
-
-    setForm(emptyAddress);
-
+    setForm({ ...emptyAddress });
     setShowModal(true);
-
   };
 
-  const openEdit = (
-    address: Address
-  ) => {
-
+  const openEdit = (address: Address) => {
     setEditing(address);
 
-    setForm(address);
+    setForm({
+      fullName: address.fullName || "",
+      phone: address.phone || "",
+      email: address.email || "",
+      addressLine1: address.addressLine1 || "",
+      addressLine2: address.addressLine2 || "",
+      landmark: address.landmark || "",
+      city: address.city || "",
+      state: address.state || "",
+      country: address.country || "India",
+      pincode: address.pincode || "",
+      type: address.type || "HOME",
+      isDefault: address.isDefault || false,
+    });
 
     setShowModal(true);
+  };
 
+  const closeModal = () => {
+    if (saving) return;
+
+    setShowModal(false);
+    setEditing(null);
+    setForm({ ...emptyAddress });
+  };
+
+  const updateField = (
+    field: keyof AddressForm,
+    value: string | boolean
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
   const saveAddress = async () => {
+    if (!form.fullName.trim()) {
+      toast.error("Please enter the full name.");
+      return;
+    }
+
+    if (!form.phone.trim()) {
+      toast.error("Please enter the phone number.");
+      return;
+    }
+
+    if (!form.addressLine1.trim()) {
+      toast.error("Please enter the address.");
+      return;
+    }
+
+    if (!form.city.trim()) {
+      toast.error("Please enter the city.");
+      return;
+    }
+
+    if (!form.state.trim()) {
+      toast.error("Please enter the state.");
+      return;
+    }
+
+    if (!form.pincode.trim()) {
+      toast.error("Please enter the pincode.");
+      return;
+    }
 
     try {
+      setSaving(true);
 
       if (editing) {
-
-        await api.put(
-          `/addresses/${editing._id}`,
-          form
-        );
-
-        toast.success(
-          "Address updated."
-        );
-
+        await api.put(`/addresses/${editing._id}`, form);
+        toast.success("Address updated successfully.");
       } else {
-
-        await api.post(
-          "/addresses",
-          form
-        );
-
-        toast.success(
-          "Address added."
-        );
-
+        await api.post("/addresses", form);
+        toast.success("Address added successfully.");
       }
 
       setShowModal(false);
+      setEditing(null);
+      setForm({ ...emptyAddress });
 
-      loadAddresses();
-
+      await loadAddresses();
     } catch (err: any) {
-
       toast.error(
-        err.response?.data?.message ||
-          "Operation failed."
+        err.response?.data?.message || "Unable to save address."
       );
-
+    } finally {
+      setSaving(false);
     }
-
   };
 
-  const removeAddress = async (
-    id: string
-  ) => {
-
-    if (
-      !window.confirm(
-        "Delete this address?"
-      )
-    )
+  const removeAddress = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this address?")) {
       return;
-
-    try {
-
-      await api.delete(
-        `/addresses/${id}`
-      );
-
-      toast.success(
-        "Address deleted."
-      );
-
-      loadAddresses();
-
-    } catch {
-
-      toast.error(
-        "Unable to delete address."
-      );
-
     }
 
+    try {
+      await api.delete(`/addresses/${id}`);
+      toast.success("Address deleted.");
+      await loadAddresses();
+    } catch {
+      toast.error("Unable to delete address.");
+    }
   };
 
-  const makeDefault = async (
-    id: string
-  ) => {
-
+  const makeDefault = async (id: string) => {
     try {
-
-      await api.patch(
-        `/addresses/${id}/default`
-      );
-
-      toast.success(
-        "Default address updated."
-      );
-
-      loadAddresses();
-
+      await api.patch(`/addresses/${id}/default`);
+      toast.success("Default address updated.");
+      await loadAddresses();
     } catch {
+      toast.error("Unable to update default address.");
+    }
+  };
 
-      toast.error(
-        "Unable to update."
-      );
-
+  const getAddressIcon = (type: Address["type"]) => {
+    if (type === "HOME") {
+      return <FiHome className="h-5 w-5" />;
     }
 
+    if (type === "WORK") {
+      return <FiBriefcase className="h-5 w-5" />;
+    }
+
+    return <FiMapPin className="h-5 w-5" />;
   };
 
   return (
-    <section className="container py-20">
-
-  <div className="mb-10 flex items-center justify-between">
-
-    <div>
-
-      <h1
-        className="text-5xl font-bold"
-        style={{
-          fontFamily: "Playfair Display",
-        }}
-      >
-        Saved Addresses
-      </h1>
-
-      <p className="mt-3 text-gray-500">
-        Manage your delivery addresses.
-      </p>
-
-    </div>
-
-    <button
-      onClick={openCreate}
-      className="flex items-center gap-2 rounded-xl bg-[#315C43] px-6 py-3 font-semibold text-white hover:bg-[#264937]"
-    >
-
-      <FiPlus />
-
-      Add Address
-
-    </button>
-
-  </div>
-
-  {addresses.length === 0 ? (
-
-    <div className="rounded-3xl border bg-white p-20 text-center">
-
-      <FiMapPin
-        size={70}
-        className="mx-auto text-gray-400"
-      />
-
-      <h2 className="mt-6 text-3xl font-bold">
-
-        No Saved Addresses
-
-      </h2>
-
-      <p className="mt-4 text-gray-500">
-
-        Add your first delivery address.
-
-      </p>
-
-      <button
-        onClick={openCreate}
-        className="mt-8 rounded-xl bg-[#315C43] px-8 py-4 font-semibold text-white"
-      >
-        Add Address
-      </button>
-
-    </div>
-
-  ) : (
-
-    <div className="grid gap-8 md:grid-cols-2">
-
-      {addresses.map((address) => (
-
-        <div
-          key={address._id}
-          className="relative rounded-3xl border bg-white p-8 shadow-sm"
-        >
-
-          {address.isDefault && (
-
-            <span className="absolute right-6 top-6 rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">
-
-              Default
-
-            </span>
-
-          )}
-
-          <div className="mb-6 flex items-center gap-3">
-
-            <FiMapPin
-              className="text-[#315C43]"
-              size={22}
-            />
-
-            <h3 className="text-xl font-bold">
-
-              {address.type}
-
-            </h3>
-
-          </div>
-
-          <div className="space-y-2 text-gray-700">
-
-            <p className="font-semibold">
-
-              {address.fullName}
-
-            </p>
-
-            <p>
-
-              {address.phone}
-
-            </p>
-
-            {address.email && (
-
-              <p>
-
-                {address.email}
-
-              </p>
-
-            )}
-
-            <p>
-
-              {address.addressLine1}
-
-            </p>
-
-            {address.addressLine2 && (
-
-              <p>
-
-                {address.addressLine2}
-
-              </p>
-
-            )}
-
-            {address.landmark && (
-
-              <p>
-
-                Landmark : {address.landmark}
-
-              </p>
-
-            )}
-
-            <p>
-
-              {address.city},{" "}
-              {address.state}
-
-            </p>
-
-            <p>
-
-              {address.country} -{" "}
-              {address.pincode}
-
-            </p>
-
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-
-            {!address.isDefault && (
-
-              <button
-                onClick={() =>
-                  makeDefault(
-                    address._id
-                  )
-                }
-                className="flex items-center gap-2 rounded-xl border px-4 py-2 hover:bg-gray-100"
+    <div className="min-h-screen bg-[#FFFDF5] text-[#294536]">
+      {/* Header */}
+      <section className="border-b border-[#E4E2D5] bg-[#F5F8EA]">
+        <div className="mx-auto max-w-7xl px-4 py-12 md:py-16">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <div className="mb-3 flex items-center gap-2">
+                <span className="h-px w-8 bg-[#C6A548]" />
+
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6C7E32]">
+                  Delivery Details
+                </span>
+              </div>
+
+              <h1
+                className="text-4xl font-semibold text-[#294536] md:text-5xl"
+                style={{ fontFamily: "Playfair Display, serif" }}
               >
+                Saved Addresses
+              </h1>
 
-                <FiStar />
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#737A70]">
+                Manage your delivery locations and keep your checkout simple
+                and convenient.
+              </p>
+            </div>
 
-                Set Default
-
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={openCreate}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#294536] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A]"
+              >
+                <FiPlus className="h-4 w-4" />
+                Add Address
               </button>
 
-            )}
-
-            <button
-              onClick={() =>
-                openEdit(address)
-              }
-              className="flex items-center gap-2 rounded-xl border px-4 py-2 hover:bg-gray-100"
-            >
-
-              <FiEdit2 />
-
-              Edit
-
-            </button>
-
-            <button
-              onClick={() =>
-                removeAddress(
-                  address._id
-                )
-              }
-              className="flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-red-600 hover:bg-red-50"
-            >
-
-              <FiTrash2 />
-
-              Delete
-
-            </button>
-
+              <button
+                onClick={() => navigate("/checkout")}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C6A548] bg-[#C6A548] px-5 py-3 text-sm font-semibold text-[#294536] transition hover:bg-[#B5963D]"
+              >
+                Continue to Checkout
+              </button>
+            </div>
           </div>
-
         </div>
+      </section>
 
-      ))}
+      {/* Address Content */}
+      <main className="mx-auto max-w-7xl px-4 py-12 md:py-16">
+        {addresses.length === 0 ? (
+          <div className="mx-auto max-w-2xl rounded-2xl border border-[#E4E2D5] bg-white px-6 py-16 text-center shadow-[0_12px_35px_rgba(41,69,54,0.04)]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+              <FiMapPin className="h-7 w-7" />
+            </div>
 
+            <h2
+              className="mt-6 text-2xl font-semibold text-[#294536]"
+              style={{ fontFamily: "Playfair Display, serif" }}
+            >
+              No Saved Addresses
+            </h2>
+
+            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#737A70]">
+              Add your first delivery address so you can enjoy a smoother
+              checkout experience.
+            </p>
+
+            <button
+              onClick={openCreate}
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#294536] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A]"
+            >
+              <FiPlus className="h-4 w-4" />
+              Add Your First Address
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mb-7 flex items-center justify-between">
+              <div>
+                <h2
+                  className="text-2xl font-semibold text-[#294536]"
+                  style={{ fontFamily: "Playfair Display, serif" }}
+                >
+                  Your Addresses
+                </h2>
+
+                <p className="mt-1 text-sm text-[#7A806F]">
+                  {addresses.length} saved{" "}
+                  {addresses.length === 1 ? "address" : "addresses"}
+                </p>
+              </div>
+
+              <div className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#F5F8EA] text-[#C6A548] sm:flex">
+                <FiMapPin className="h-5 w-5" />
+              </div>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {addresses.map((address) => (
+                <div
+                  key={address._id}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E4E2D5] bg-white p-6 shadow-[0_10px_30px_rgba(41,69,54,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#D7D8C8] hover:shadow-[0_16px_40px_rgba(41,69,54,0.07)]"
+                >
+                  {/* Top accent */}
+                  <div className="absolute left-0 right-0 top-0 h-1 bg-[#F5F8EA]">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        address.isDefault
+                          ? "w-full bg-[#C6A548]"
+                          : "w-0 bg-[#6C7E32] group-hover:w-1/3"
+                      }`}
+                    />
+                  </div>
+
+                  {/* Default badge */}
+                  {address.isDefault && (
+                    <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#F5F8EA] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#6C7E32]">
+                      <FiStar className="h-3 w-3 fill-current" />
+                      Default
+                    </span>
+                  )}
+
+                  <div>
+                    {/* Address Type */}
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F8EA] text-[#6C7E32]">
+                        {getAddressIcon(address.type)}
+                      </div>
+
+                      <div>
+                        <h3
+                          className="text-xl font-semibold text-[#294536]"
+                          style={{ fontFamily: "Playfair Display, serif" }}
+                        >
+                          {address.type === "HOME"
+                            ? "Home"
+                            : address.type === "WORK"
+                              ? "Work"
+                              : "Other"}
+                        </h3>
+
+                        <p className="text-xs text-[#858B7E]">
+                          Delivery address
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Address Details */}
+                    <div className="space-y-1.5 text-sm">
+                      <p className="font-semibold text-[#294536]">
+                        {address.fullName}
+                      </p>
+
+                      <p className="text-[#737A70]">{address.phone}</p>
+
+                      {address.email && (
+                        <p className="break-all text-[#737A70]">
+                          {address.email}
+                        </p>
+                      )}
+
+                      <div className="pt-3 leading-6 text-[#5F685E]">
+                        <p>{address.addressLine1}</p>
+
+                        {address.addressLine2 && (
+                          <p>{address.addressLine2}</p>
+                        )}
+
+                        {address.landmark && (
+                          <p className="text-[#858B7E]">
+                            Landmark: {address.landmark}
+                          </p>
+                        )}
+
+                        <p>
+                          {address.city}, {address.state}
+                        </p>
+
+                        <p>
+                          {address.country} - {address.pincode}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="mt-7 flex flex-wrap gap-2 border-t border-[#E8E7DC] pt-5">
+                    {!address.isDefault && (
+                      <button
+                        onClick={() => makeDefault(address._id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E2D5] bg-[#FFFDF5] px-3 py-2 text-xs font-semibold text-[#5E665C] transition hover:border-[#C6A548] hover:bg-[#F5F8EA] hover:text-[#294536]"
+                      >
+                        <FiStar className="h-3.5 w-3.5" />
+                        Set Default
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => openEdit(address)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E2D5] bg-[#FFFDF5] px-3 py-2 text-xs font-semibold text-[#5E665C] transition hover:border-[#6C7E32] hover:bg-[#F5F8EA] hover:text-[#294536]"
+                    >
+                      <FiEdit2 className="h-3.5 w-3.5" />
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() => removeAddress(address._id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+                    >
+                      <FiTrash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#294536]/50 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[#E4E2D5] bg-white shadow-2xl">
+            {/* Modal Header */}
+            <div className="flex items-start justify-between border-b border-[#E8E7DC] bg-[#F5F8EA] px-6 py-5 md:px-8">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6C7E32]">
+                  Delivery Details
+                </span>
+
+                <h2
+                  className="mt-1 text-2xl font-semibold text-[#294536] md:text-3xl"
+                  style={{ fontFamily: "Playfair Display, serif" }}
+                >
+                  {editing ? "Edit Address" : "Add New Address"}
+                </h2>
+
+                <p className="mt-1 text-xs text-[#7A806F]">
+                  Keep your delivery information up to date.
+                </p>
+              </div>
+
+              <button
+                onClick={closeModal}
+                disabled={saving}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E2D5] bg-white text-[#737A70] transition hover:bg-[#294536] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Close"
+              >
+                <FiX className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="max-h-[calc(92vh-155px)] overflow-y-auto px-6 py-6 md:px-8">
+              <div className="grid gap-5 md:grid-cols-2">
+                {/* Full Name */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Full Name
+                  </label>
+
+                  <input
+                    placeholder="Enter full name"
+                    value={form.fullName}
+                    onChange={(e) =>
+                      updateField("fullName", e.target.value)
+                    }
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Phone */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Phone Number
+                  </label>
+
+                  <input
+                    placeholder="+91 98765 43210"
+                    value={form.phone}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Email */}
+                <div className="md:col-span-2">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Email Address
+                  </label>
+
+                  <input
+                    type="email"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={(e) => updateField("email", e.target.value)}
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Address Line 1 */}
+                <div className="md:col-span-2">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Address Line 1
+                  </label>
+
+                  <textarea
+                    rows={2}
+                    placeholder="Street, building, area"
+                    value={form.addressLine1}
+                    onChange={(e) =>
+                      updateField("addressLine1", e.target.value)
+                    }
+                    className="w-full resize-none rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Address Line 2 */}
+                <div className="md:col-span-2">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Address Line 2
+                    <span className="ml-1 font-normal normal-case text-[#9A9F96]">
+                      (Optional)
+                    </span>
+                  </label>
+
+                  <input
+                    placeholder="Apartment, suite, unit, etc."
+                    value={form.addressLine2}
+                    onChange={(e) =>
+                      updateField("addressLine2", e.target.value)
+                    }
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Landmark */}
+                <div className="md:col-span-2">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Landmark
+                    <span className="ml-1 font-normal normal-case text-[#9A9F96]">
+                      (Optional)
+                    </span>
+                  </label>
+
+                  <input
+                    placeholder="Nearby landmark"
+                    value={form.landmark}
+                    onChange={(e) =>
+                      updateField("landmark", e.target.value)
+                    }
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* City */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    City
+                  </label>
+
+                  <input
+                    placeholder="City"
+                    value={form.city}
+                    onChange={(e) => updateField("city", e.target.value)}
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* State */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    State
+                  </label>
+
+                  <input
+                    placeholder="State"
+                    value={form.state}
+                    onChange={(e) => updateField("state", e.target.value)}
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Country */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Country
+                  </label>
+
+                  <input
+                    placeholder="Country"
+                    value={form.country}
+                    onChange={(e) =>
+                      updateField("country", e.target.value)
+                    }
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Pincode */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Pincode
+                  </label>
+
+                  <input
+                    placeholder="751001"
+                    value={form.pincode}
+                    onChange={(e) =>
+                      updateField("pincode", e.target.value)
+                    }
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  />
+                </div>
+
+                {/* Address Type */}
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                    Address Type
+                  </label>
+
+                  <select
+                    value={form.type}
+                    onChange={(e) =>
+                      updateField(
+                        "type",
+                        e.target.value as AddressForm["type"]
+                      )
+                    }
+                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                  >
+                    <option value="HOME">Home</option>
+                    <option value="WORK">Work</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+
+                {/* Default */}
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E4E2D5] bg-[#F5F8EA] px-4 py-3.5">
+                  <input
+                    type="checkbox"
+                    checked={form.isDefault}
+                    onChange={(e) =>
+                      updateField("isDefault", e.target.checked)
+                    }
+                    className="h-4 w-4 accent-[#294536]"
+                  />
+
+                  <div>
+                    <p className="text-sm font-semibold text-[#294536]">
+                      Make Default Address
+                    </p>
+
+                    <p className="mt-0.5 text-[11px] text-[#7A806F]">
+                      Use this address automatically at checkout.
+                    </p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex flex-col-reverse gap-3 border-t border-[#E8E7DC] bg-[#FFFDF5] px-6 py-5 sm:flex-row sm:justify-end md:px-8">
+              <button
+                onClick={closeModal}
+                disabled={saving}
+                className="rounded-xl border border-[#E4E2D5] bg-white px-6 py-3 text-sm font-semibold text-[#5E665C] transition hover:bg-[#F5F8EA] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={saveAddress}
+                disabled={saving}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#294536] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <FiCheck className="h-4 w-4" />
+                    {editing ? "Update Address" : "Save Address"}
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-
-  )}
-
-  {showModal && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5">
-
-  <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-8">
-
-    <h2 className="mb-8 text-3xl font-bold">
-
-      {editing
-        ? "Edit Address"
-        : "Add Address"}
-
-    </h2>
-
-    <div className="grid gap-5 md:grid-cols-2">
-
-      <input
-        placeholder="Full Name"
-        value={form.fullName}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            fullName: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      />
-
-      <input
-        placeholder="Phone Number"
-        value={form.phone}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            phone: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      />
-
-      <input
-        placeholder="Email"
-        value={form.email}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            email: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4 md:col-span-2"
-      />
-
-      <textarea
-        placeholder="Address Line 1"
-        rows={3}
-        value={form.addressLine1}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            addressLine1: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4 md:col-span-2"
-      />
-
-      <input
-        placeholder="Address Line 2"
-        value={form.addressLine2}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            addressLine2: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4 md:col-span-2"
-      />
-
-      <input
-        placeholder="Landmark"
-        value={form.landmark}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            landmark: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4 md:col-span-2"
-      />
-
-      <input
-        placeholder="City"
-        value={form.city}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            city: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      />
-
-      <input
-        placeholder="State"
-        value={form.state}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            state: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      />
-
-      <input
-        placeholder="Country"
-        value={form.country}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            country: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      />
-
-      <input
-        placeholder="Pincode"
-        value={form.pincode}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            pincode: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      />
-
-      <select
-        value={form.type}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            type: e.target.value,
-          })
-        }
-        className="rounded-xl border p-4"
-      >
-
-        <option value="HOME">
-          HOME
-        </option>
-
-        <option value="WORK">
-          WORK
-        </option>
-
-        <option value="OTHER">
-          OTHER
-        </option>
-
-      </select>
-
-      <label className="flex items-center gap-3 rounded-xl border p-4">
-
-        <input
-          type="checkbox"
-          checked={form.isDefault}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              isDefault:
-                e.target.checked,
-            })
-          }
-        />
-
-        Make Default Address
-
-      </label>
-
-    </div>
-
-    <div className="mt-10 flex justify-end gap-4">
-
-      <button
-        onClick={() =>
-          setShowModal(false)
-        }
-        className="rounded-xl border px-8 py-3 font-semibold"
-      >
-        Cancel
-      </button>
-
-      <button
-        onClick={saveAddress}
-        className="rounded-xl bg-[#315C43] px-8 py-3 font-semibold text-white hover:bg-[#264937]"
-      >
-        {editing
-          ? "Update Address"
-          : "Save Address"}
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-)}
-
-</section>
   );
 };
 

@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { Loader2, Upload, X } from "lucide-react";
+import {
+  Loader2,
+  Upload,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import api from "../../services/api";
-import TiptapEditor from "../../components/editor/TiptapEditor";
-
-interface Product {
-  _id: string;
-  name: string;
-}
 
 interface FestivalForm {
   name: string;
@@ -21,158 +22,351 @@ interface FestivalForm {
   isCurrent: boolean;
 }
 
+interface Festival {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  startDate: string;
+  endDate: string;
+  status: "ACTIVE" | "INACTIVE";
+  isCurrent: boolean;
+  banner?: {
+    url?: string;
+    public_id?: string;
+  };
+}
+
 const EditFestival = () => {
-  const { id } = useParams();
+  const { slug } = useParams<{
+    slug: string;
+  }>();
+
   const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
     setValue,
-    formState: { isSubmitting },
-  } = useForm<FestivalForm>();
+    formState: {
+      isSubmitting,
+    },
+  } = useForm<FestivalForm>({
+    defaultValues: {
+      name: "",
+      slug: "",
+      startDate: "",
+      endDate: "",
+      status: "ACTIVE",
+      isCurrent: false,
+    },
+  });
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [description, setDescription] = useState("");
+  const [description, setDescription] =
+    useState("");
 
+  const [banner, setBanner] =
+    useState<File | null>(null);
 
-  const [banner, setBanner] = useState<File | null>(null);
+  const [bannerPreview, setBannerPreview] =
+    useState("");
 
-  const [bannerPreview, setBannerPreview] = useState("");
+  const [originalBanner, setOriginalBanner] =
+    useState("");
+
+  /* ============================================================
+     LOAD FESTIVAL
+  ============================================================ */
 
   useEffect(() => {
-    loadFestival();
-  }, []);
+    if (!slug) {
+      toast.error(
+        "Festival slug is missing."
+      );
 
- 
+      navigate("/festivals");
+
+      return;
+    }
+
+    loadFestival();
+  }, [slug]);
 
   const loadFestival = async () => {
+    if (!slug) return;
 
-  try {
+    try {
+      setLoading(true);
 
-    const res =
-      await api.get(`/festivals/${id}`);
+      const res = await api.get(
+        `/festivals/${slug}`
+      );
 
-    const festival =
-      res.data.data;
+      const festival: Festival =
+        res.data?.data?.festival ||
+        res.data?.data;
 
-    setValue("name", festival.name);
+      if (!festival) {
+        throw new Error(
+          "Festival not found."
+        );
+      }
 
-    setValue("slug", festival.slug);
+      setValue(
+        "name",
+        festival.name || ""
+      );
 
-    setValue(
-      "startDate",
-      festival.startDate.slice(0, 10)
-    );
+      setValue(
+        "slug",
+        festival.slug || ""
+      );
 
-    setValue(
-      "endDate",
-      festival.endDate.slice(0, 10)
-    );
+      setValue(
+        "startDate",
+        festival.startDate
+          ? festival.startDate.slice(0, 10)
+          : ""
+      );
 
-    setValue(
-      "status",
-      festival.status
-    );
+      setValue(
+        "endDate",
+        festival.endDate
+          ? festival.endDate.slice(0, 10)
+          : ""
+      );
 
-    setValue(
-      "isCurrent",
-      festival.isCurrent
-    );
+      setValue(
+        "status",
+        festival.status || "ACTIVE"
+      );
 
-    setDescription(
-      festival.description || ""
-    );
+      setValue(
+        "isCurrent",
+        Boolean(
+          festival.isCurrent
+        )
+      );
 
-    setBannerPreview(
-      festival.banner?.url || ""
-    );
+      setDescription(
+        festival.description || ""
+      );
 
-  } catch {
+      const bannerUrl =
+        festival.banner?.url || "";
 
-    toast.error(
-      "Unable to load festival."
-    );
+      setBannerPreview(
+        bannerUrl
+      );
 
-    navigate("/festivals");
+      setOriginalBanner(
+        bannerUrl
+      );
 
-  } finally {
+    } catch (error: any) {
+      console.error(
+        "Load festival error:",
+        error
+      );
 
-    setLoading(false);
+      toast.error(
+        error.response?.data?.message ||
+          "Unable to load festival."
+      );
 
-  }
+      navigate("/festivals");
 
-};
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const generateSlug = (value: string) => {
-    const slug = value
+  /* ============================================================
+     SLUG
+  ============================================================ */
+
+  const generateSlug = (
+    value: string
+  ) => {
+    const generatedSlug = value
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9 ]/g, "")
-      .replace(/\s+/g, "-");
+      .replace(
+        /[^a-z0-9 ]/g,
+        ""
+      )
+      .replace(
+        /\s+/g,
+        "-"
+      );
 
-    setValue("slug", slug);
+    setValue(
+      "slug",
+      generatedSlug
+    );
   };
+
+  /* ============================================================
+     BANNER CHANGE
+  ============================================================ */
 
   const bannerChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (!e.target.files?.length) return;
+    if (!e.target.files?.length) {
+      return;
+    }
 
-    const file = e.target.files[0];
+    const file =
+      e.target.files[0];
 
     setBanner(file);
-    setBannerPreview(URL.createObjectURL(file));
+
+    setBannerPreview(
+      URL.createObjectURL(file)
+    );
   };
+
+  /* ============================================================
+     REMOVE BANNER
+  ============================================================ */
 
   const removeBanner = () => {
     setBanner(null);
     setBannerPreview("");
   };
 
-  const submit = async (data: FestivalForm) => {
+  /* ============================================================
+     SUBMIT
+  ============================================================ */
+
+  const submit = async (
+    data: FestivalForm
+  ) => {
+    if (!slug) {
+      toast.error(
+        "Festival slug is missing."
+      );
+
+      return;
+    }
+
     try {
-      const formData = new FormData();
+      const formData =
+        new FormData();
 
-      Object.entries(data).forEach(([key, value]) => {
-        formData.append(key, String(value));
-      });
+      formData.append(
+        "name",
+        data.name
+      );
 
-      formData.append("description", description);
+      formData.append(
+        "slug",
+        data.slug
+      );
 
+      formData.append(
+        "startDate",
+        data.startDate
+      );
 
+      formData.append(
+        "endDate",
+        data.endDate
+      );
+
+      formData.append(
+        "status",
+        data.status
+      );
+
+      formData.append(
+        "isCurrent",
+        String(
+          data.isCurrent
+        )
+      );
+
+      formData.append(
+        "description",
+        description
+      );
 
       if (banner) {
-        formData.append("banner", banner);
+        formData.append(
+          "banner",
+          banner
+        );
       }
 
-      await api.put(`/festivals/${id}`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      if (
+        originalBanner &&
+        !bannerPreview &&
+        !banner
+      ) {
+        formData.append(
+          "removeBanner",
+          "true"
+        );
+      }
 
-      toast.success("Festival updated successfully.");
+      await api.put(
+        `/festivals/${slug}`,
+        formData,
+        {
+          headers: {
+            "Content-Type":
+              "multipart/form-data",
+          },
+        }
+      );
+
+      toast.success(
+        "Festival updated successfully."
+      );
 
       navigate("/festivals");
-    } catch (err: any) {
+
+    } catch (error: any) {
+      console.error(
+        "Update festival error:",
+        error
+      );
+
       toast.error(
-        err.response?.data?.message ||
+        error.response?.data?.message ||
           "Unable to update festival."
       );
     }
   };
 
+  /* ============================================================
+     LOADING
+  ============================================================ */
+
   if (loading) {
     return (
       <div className="flex h-[70vh] items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-emerald-600" />
+
+        <Loader2
+          className="h-10 w-10 animate-spin text-emerald-600"
+        />
+
       </div>
     );
   }
-    return (
+
+  /* ============================================================
+     PAGE
+  ============================================================ */
+
+  return (
     <div>
+
+      {/* Header */}
 
       <div className="mb-8">
 
@@ -187,11 +381,15 @@ const EditFestival = () => {
       </div>
 
       <form
-        onSubmit={handleSubmit(submit)}
+        onSubmit={handleSubmit(
+          submit
+        )}
         className="space-y-8"
       >
 
-        {/* Festival Information */}
+        {/* ======================================================
+            FESTIVAL INFORMATION
+        ====================================================== */}
 
         <div className="rounded-3xl bg-white p-8 shadow-sm">
 
@@ -200,6 +398,8 @@ const EditFestival = () => {
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2">
+
+            {/* NAME */}
 
             <div>
 
@@ -210,13 +410,22 @@ const EditFestival = () => {
               <input
                 {...register("name")}
                 onChange={(e) => {
-                  generateSlug(e.target.value);
-                  setValue("name", e.target.value);
+                  setValue(
+                    "name",
+                    e.target.value
+                  );
+
+                  generateSlug(
+                    e.target.value
+                  );
                 }}
-                className="h-12 w-full rounded-xl border px-4"
+                className="h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
+                placeholder="Festival Name"
               />
 
             </div>
+
+            {/* SLUG */}
 
             <div>
 
@@ -226,10 +435,13 @@ const EditFestival = () => {
 
               <input
                 {...register("slug")}
-                className="h-12 w-full rounded-xl border px-4"
+                className="h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
+                placeholder="festival-slug"
               />
 
             </div>
+
+            {/* START */}
 
             <div>
 
@@ -239,11 +451,15 @@ const EditFestival = () => {
 
               <input
                 type="date"
-                {...register("startDate")}
-                className="h-12 w-full rounded-xl border px-4"
+                {...register(
+                  "startDate"
+                )}
+                className="h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
               />
 
             </div>
+
+            {/* END */}
 
             <div>
 
@@ -253,8 +469,10 @@ const EditFestival = () => {
 
               <input
                 type="date"
-                {...register("endDate")}
-                className="h-12 w-full rounded-xl border px-4"
+                {...register(
+                  "endDate"
+                )}
+                className="h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
               />
 
             </div>
@@ -263,7 +481,33 @@ const EditFestival = () => {
 
         </div>
 
-        {/* Banner */}
+        {/* ======================================================
+            DESCRIPTION
+        ====================================================== */}
+
+        <div className="rounded-3xl bg-white p-8 shadow-sm">
+
+          <h2 className="mb-6 text-2xl font-semibold">
+            Description
+          </h2>
+
+          <textarea
+            value={description}
+            onChange={(e) =>
+              setDescription(
+                e.target.value
+              )
+            }
+            rows={7}
+            placeholder="Festival description..."
+            className="w-full rounded-xl border p-4 outline-none focus:border-emerald-500"
+          />
+
+        </div>
+
+        {/* ======================================================
+            BANNER
+        ====================================================== */}
 
         <div className="rounded-3xl bg-white p-8 shadow-sm">
 
@@ -272,43 +516,62 @@ const EditFestival = () => {
           </h2>
 
           {!bannerPreview ? (
-            <label className="flex h-64 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-600">
 
-              <Upload size={40} />
+            <label className="flex h-64 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 transition hover:border-emerald-600">
 
-              <p className="mt-4 text-slate-500">
+              <Upload
+                size={40}
+                className="text-slate-400"
+              />
+
+              <p className="mt-4 font-medium text-slate-600">
                 Upload Banner
+              </p>
+
+              <p className="mt-1 text-sm text-slate-400">
+                JPG, PNG or WebP
               </p>
 
               <input
                 hidden
                 type="file"
                 accept="image/*"
-                onChange={bannerChange}
+                onChange={
+                  bannerChange
+                }
               />
 
             </label>
+
           ) : (
+
             <div className="relative">
 
               <img
                 src={bannerPreview}
+                alt="Festival Banner"
                 className="h-72 w-full rounded-2xl object-cover"
               />
 
               <button
                 type="button"
-                onClick={removeBanner}
-                className="absolute right-4 top-4 rounded-full bg-red-600 p-2 text-white"
+                onClick={
+                  removeBanner
+                }
+                className="absolute right-4 top-4 rounded-full bg-red-600 p-2 text-white hover:bg-red-700"
               >
                 <X size={16} />
               </button>
 
             </div>
+
           )}
 
         </div>
-                {/* Settings */}
+
+        {/* ======================================================
+            SETTINGS
+        ====================================================== */}
 
         <div className="rounded-3xl bg-white p-8 shadow-sm">
 
@@ -325,9 +588,12 @@ const EditFestival = () => {
               </label>
 
               <select
-                {...register("status")}
-                className="h-12 w-full rounded-xl border px-4"
+                {...register(
+                  "status"
+                )}
+                className="h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
               >
+
                 <option value="ACTIVE">
                   ACTIVE
                 </option>
@@ -340,17 +606,43 @@ const EditFestival = () => {
 
             </div>
 
+            <div className="flex items-center pt-8">
+
+              <label className="flex cursor-pointer items-center gap-3">
+
+                <input
+                  type="checkbox"
+                  {...register(
+                    "isCurrent"
+                  )}
+                  className="h-5 w-5 rounded"
+                />
+
+                <span className="font-medium">
+                  Current Festival
+                </span>
+
+              </label>
+
+            </div>
+
           </div>
 
         </div>
 
-        {/* Actions */}
+        {/* ======================================================
+            ACTIONS
+        ====================================================== */}
 
         <div className="flex justify-end gap-4">
 
           <button
             type="button"
-            onClick={() => navigate("/festivals")}
+            onClick={() =>
+              navigate(
+                "/festivals"
+              )
+            }
             className="rounded-xl border border-slate-300 px-8 py-3 font-medium hover:bg-slate-100"
           >
             Cancel
@@ -359,7 +651,7 @@ const EditFestival = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-3 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-3 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
 
             {isSubmitting && (

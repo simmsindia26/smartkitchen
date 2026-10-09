@@ -1,107 +1,136 @@
 import { Link } from "react-router-dom";
-import { FiBookOpen, FiCompass, FiAward, FiArrowRight } from "react-icons/fi";
+import {
+  FiBookOpen,
+  FiCompass,
+  FiHeart,
+  FiArrowRight,
+} from "react-icons/fi";
 
 const highlights = [
   {
     icon: FiCompass,
-    title: "Creative Upcycling",
-    desc: "Reframing discarded materials into purposeful design.",
+    title: "Inspired by Ayurveda",
+    desc: "Bringing timeless Ayurvedic wisdom into modern everyday wellness.",
   },
   {
-    icon: FiAward,
-    title: "Preserving Craft",
-    desc: "Supporting traditional artisans and handmade skill.",
+    icon: FiHeart,
+    title: "Wellness with Purpose",
+    desc: "Encouraging simple, natural, and mindful choices for everyday life.",
   },
 ];
 
 const OurStory = () => {
   return (
-    <section className="bg-[#FAFBF9] py-20 text-gray-800">
-      <div className="container mx-auto px-4 max-w-7xl">
-        <div className="grid lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column - Visual Card & Image Accent */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative overflow-hidden rounded-[36px] bg-white border border-gray-200/80 p-8 md:p-10 shadow-lg">
+    <section className="bg-[#F5F8EA] py-20 text-[#294536]">
+      <div className="container mx-auto max-w-7xl px-4">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          {/* Left Column - Story Card */}
+          <div className="relative lg:col-span-5">
+            <div className="relative overflow-hidden rounded-[32px] border border-[#E4E2D5] bg-white p-8 shadow-sm md:p-10">
               {/* Top Accent Icon */}
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/80 text-[#315C43] mb-6">
+              <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5F8EA] text-[#6C7E32]">
                 <FiBookOpen className="h-6 w-6" />
               </div>
 
               <h3
-                className="text-3xl font-bold text-gray-900 leading-tight"
+                className="text-3xl font-semibold leading-tight text-[#294536]"
                 style={{ fontFamily: "Playfair Display, serif" }}
               >
-                Seeing possibilities where others see waste.
+                Ancient wisdom for modern wellbeing.
               </h3>
 
-              <p className="mt-4 text-sm text-gray-600 leading-relaxed">
-                What began as a passion for creativity and sustainability gradually grew into an initiative focused on upcycling, handmade products, sustainable gifting, and custom décor.
+              <p className="mt-4 text-sm leading-relaxed text-[#737A70]">
+                WellDigit was created with a simple belief — wellness should
+                feel natural, meaningful, and easy to bring into everyday
+                life. We combine the wisdom of Ayurveda with thoughtfully
+                selected wellness products for the modern world.
               </p>
 
-              <div className="mt-8 space-y-4 pt-6 border-t border-gray-100">
+              {/* Highlights */}
+              <div className="mt-8 space-y-4 border-t border-[#E8E7DC] pt-6">
                 {highlights.map((item, idx) => {
                   const Icon = item.icon;
+
                   return (
                     <div key={idx} className="flex items-start gap-3.5">
-                      <div className="mt-1 rounded-full bg-emerald-50 p-2 text-[#315C43] shrink-0">
+                      <div className="mt-1 shrink-0 rounded-full bg-[#F5F8EA] p-2 text-[#6C7E32]">
                         <Icon className="h-4 w-4" />
                       </div>
+
                       <div>
-                        <h4 className="text-sm font-bold text-gray-900">{item.title}</h4>
-                        <p className="text-xs text-gray-500">{item.desc}</p>
+                        <h4 className="text-sm font-semibold text-[#294536]">
+                          {item.title}
+                        </h4>
+
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#858B7E]">
+                          {item.desc}
+                        </p>
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              {/* Decorative Circle */}
-              <div className="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-50 pointer-events-none -z-0" />
+              {/* Decorative Accents */}
+              <div className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-[#F5F8EA]" />
+
+              <div className="pointer-events-none absolute -right-3 top-10 h-2 w-2 rounded-full bg-[#C6A548]" />
             </div>
           </div>
 
           {/* Right Column - Text Content */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-6 lg:col-span-7">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/80 px-4 py-1.5 text-xs font-semibold text-[#315C43] mb-3">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#E4E2D5] bg-white px-4 py-1.5 text-xs font-semibold text-[#6C7E32]">
                 <FiCompass className="h-3.5 w-3.5" />
-                Where It Began
+                Where WellDigit Began
               </div>
+
               <h2
-                className="text-4xl md:text-5xl font-bold text-gray-900"
+                className="text-4xl font-semibold text-[#294536] md:text-5xl"
                 style={{ fontFamily: "Playfair Display, serif" }}
               >
                 Our Story
               </h2>
             </div>
 
-            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-              Beyond Waste began with a simple idea — <span className="font-semibold text-gray-900 italic">to see possibilities where others see waste</span>. In a world where materials are often used once and discarded, we wanted to create a different approach by giving unwanted materials a new purpose.
+            <p className="text-base leading-relaxed text-[#737A70] md:text-lg">
+              WellDigit began with a simple idea —{" "}
+              <span className="font-semibold italic text-[#294536]">
+                wellness should begin with conscious choices.
+              </span>{" "}
+              In a world filled with fast-paced routines and endless choices,
+              we wanted to create a space where people could discover natural
+              ways to care for themselves and embrace a more mindful lifestyle.
             </p>
 
-            <p className="text-base text-gray-600 leading-relaxed">
-              Along the way, we discovered that sustainability is not only about protecting the environment; it is also about supporting people, preserving craftsmanship, and inspiring better everyday choices. Today, Beyond Waste brings together creativity, conscious consumption, and responsible practices to create products and experiences with purpose.
+            <p className="text-base leading-relaxed text-[#737A70]">
+              Inspired by the principles of Ayurveda and the natural world,
+              WellDigit brings together wellness essentials that fit
+              comfortably into modern life. From everyday self-care to
+              thoughtful lifestyle choices, our focus is on making the journey
+              toward wellbeing simple, accessible, and intentional.
             </p>
 
-            {/* Closing Quote Accent Banner */}
-            <div className="rounded-2xl bg-emerald-900/5 border-l-4 border-[#315C43] p-5 my-6">
-              <p className="text-base font-medium text-[#315C43] italic">
-                “Our journey continues to challenge the traditional idea of waste and encourage everyone to look at discarded materials differently. Because sometimes, all waste needs is a second chance.”
+            {/* Closing Quote */}
+            <div className="my-6 rounded-2xl border-l-4 border-[#C6A548] bg-white p-5">
+              <p className="text-base font-medium italic leading-relaxed text-[#294536]">
+                “Wellness is not a destination. It is the collection of small,
+                conscious choices we make every day.”
               </p>
             </div>
 
+            {/* CTA */}
             <div className="pt-2">
               <Link
                 to="/about"
-                className="group inline-flex items-center gap-2 rounded-xl bg-[#315C43] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-[#274835]"
+                className="group inline-flex items-center gap-2 rounded-xl bg-[#294536] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#20382B]"
               >
-                Read More About Us
+                Discover Our Story
                 <FiArrowRight className="transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
           </div>
-
         </div>
       </div>
     </section>

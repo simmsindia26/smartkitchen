@@ -5,6 +5,8 @@ import {
   FiMail,
   FiMapPin,
   FiPhone,
+  FiSun,
+  FiArrowUpRight,
 } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
@@ -12,190 +14,317 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[hsl(var(--primary))] text-[hsl(var(--paper))] mt-20 paper-border border-x-0 border-b-0 shadow-paper">
-      {/* Top Section */}
-      <div className="container mx-auto px-4 py-16 grid gap-10 lg:grid-cols-4 md:grid-cols-2">
-        {/* Brand */}
-        <div className="space-y-5">
-          <Link
-            to="/"
-            className="inline-block font-display font-black text-3xl tracking-tight text-[hsl(var(--paper))] bg-[hsl(var(--ink))] px-3 py-1 paper-border shadow-paper-sm"
-          >
-            Beyond Waste
-          </Link>
-
-          <p className="bg-[hsl(var(--paper))] text-[hsl(var(--ink))] p-4 paper-border shadow-paper-sm font-mono text-xs leading-relaxed">
-            Transforming waste into beautiful, eco-friendly gifts that create a
-            positive impact on our planet and inspire sustainable living.
-          </p>
-
-          <div className="flex gap-3">
-            <a
-              href="#"
-              className="w-10 h-10 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] flex items-center justify-center paper-border shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition-colors"
-              aria-label="Facebook"
+    <footer className="mt-20 bg-[#294536] text-white">
+      {/* =====================================================
+          MAIN FOOTER
+      ===================================================== */}
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:py-16 lg:py-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+          {/* =================================================
+              BRAND
+          ================================================= */}
+          <div>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-3"
             >
-              <FiFacebook className="w-5 h-5" />
-            </a>
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F5F8EA]">
+                <FiSun
+                  size={21}
+                  className="text-[#6C7E32]"
+                />
+              </div>
 
-            <a
-              href="#"
-              className="w-10 h-10 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] flex items-center justify-center paper-border shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition-colors"
-              aria-label="Instagram"
-            >
-              <FiInstagram className="w-5 h-5" />
-            </a>
+              <span className="font-display text-3xl font-semibold tracking-tight text-white">
+                WellDigit
+              </span>
+            </Link>
 
-            <a
-              href="#"
-              className="w-10 h-10 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] flex items-center justify-center paper-border shadow-paper-sm hover:bg-[hsl(var(--mustard))] transition-colors"
-              aria-label="LinkedIn"
-            >
-              <FiLinkedin className="w-5 h-5" />
-            </a>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/65">
+              Discover thoughtfully selected natural and Ayurvedic
+              products designed to bring simple, conscious wellness
+              into everyday life.
+            </p>
+
+            {/* Social Links */}
+            <div className="mt-7 flex items-center gap-2.5">
+              <a
+                href="#"
+                aria-label="Facebook"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 transition hover:border-[#C6A548] hover:bg-[#C6A548] hover:text-white"
+              >
+                <FiFacebook size={17} />
+              </a>
+
+              <a
+                href="#"
+                aria-label="Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 transition hover:border-[#C6A548] hover:bg-[#C6A548] hover:text-white"
+              >
+                <FiInstagram size={17} />
+              </a>
+
+              <a
+                href="#"
+                aria-label="LinkedIn"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 transition hover:border-[#C6A548] hover:bg-[#C6A548] hover:text-white"
+              >
+                <FiLinkedin size={17} />
+              </a>
+            </div>
+
+            {/* Natural Message */}
+            <div className="mt-7 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2.5 text-xs text-white/75">
+              <FiSun
+                size={13}
+                className="text-[#D6C36A]"
+              />
+              <span>Rooted in natural living</span>
+            </div>
+          </div>
+
+          {/* =================================================
+              SHOP
+          ================================================= */}
+          <div>
+            <h3 className="text-sm font-semibold text-white">
+              Shop
+            </h3>
+
+            <div className="mt-4 h-px w-8 bg-[#C6A548]" />
+
+            <ul className="mt-5 space-y-3">
+              <li>
+                <Link
+                  to="/shop"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  All Products
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/festivals"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Festival Collections
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/events"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Events
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/blogs"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Blogs
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/contact"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* =================================================
+              COMPANY
+          ================================================= */}
+          <div>
+            <h3 className="text-sm font-semibold text-white">
+              Company
+            </h3>
+
+            <div className="mt-4 h-px w-8 bg-[#C6A548]" />
+
+            <ul className="mt-5 space-y-3">
+              <li>
+                <Link
+                  to="/about"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  About Us
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/privacy-policy"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/terms-conditions"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Terms & Conditions
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/refund-policy"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Refund Policy
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/shipping-policy"
+                  className="text-sm text-white/65 transition hover:text-white"
+                >
+                  Shipping Policy
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* =================================================
+              CONTACT
+          ================================================= */}
+          <div>
+            <h3 className="text-sm font-semibold text-white">
+              Get in Touch
+            </h3>
+
+            <div className="mt-4 h-px w-8 bg-[#C6A548]" />
+
+            <div className="mt-5 space-y-3">
+              {/* Location */}
+              <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F8EA]">
+                  <FiMapPin
+                    size={16}
+                    className="text-[#6C7E32]"
+                  />
+                </div>
+
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                    Location
+                  </p>
+
+                  <p className="mt-1 text-sm leading-5 text-white/75">
+                    Bhubaneswar, Odisha, India
+                  </p>
+                </div>
+              </div>
+
+              {/* Phone */}
+              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F8EA]">
+                  <FiPhone
+                    size={16}
+                    className="text-[#6C7E32]"
+                  />
+                </div>
+
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                    Phone
+                  </p>
+
+                  <p className="mt-1 text-sm text-white/75">
+                    +91 XXXXX XXXXX
+                  </p>
+                </div>
+              </div>
+
+              {/* Email */}
+              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F8EA]">
+                  <FiMail
+                    size={16}
+                    className="text-[#6C7E32]"
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                    Email
+                  </p>
+
+                  <p className="mt-1 truncate text-sm text-white/75">
+                    hello@welldigit.in
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Shop */}
-        <div>
-          <h3 className="inline-block font-mono font-bold text-sm uppercase tracking-wider text-[hsl(var(--ink))] bg-[hsl(var(--mustard))] px-3 py-1 paper-border shadow-paper-sm mb-5">
-            Shop
-          </h3>
+        {/* =================================================
+            NEWSLETTER / BRAND STRIP
+        ================================================= */}
+        <div className="mt-14 border-t border-white/10 pt-8">
+          <div className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-white/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C6A548]/15">
+                <FiSun
+                  size={17}
+                  className="text-[#D6C36A]"
+                />
+              </div>
 
-          <ul className="space-y-2.5 font-mono text-xs uppercase tracking-wider">
-            <li>
-              <Link
-                to="/shop"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                All Products
-              </Link>
-            </li>
+              <div>
+                <p className="text-sm font-medium text-white">
+                  Natural choices, thoughtfully selected.
+                </p>
 
-            <li>
-              <Link
-                to="/festivals"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Festival Collection
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/events"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Events
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/blogs"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Blogs
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/contact"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Contact
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Company */}
-        <div>
-          <h3 className="inline-block font-mono font-bold text-sm uppercase tracking-wider text-[hsl(var(--paper))] bg-[hsl(var(--ink))] px-3 py-1 paper-border shadow-paper-sm mb-5">
-            Company
-          </h3>
-
-          <ul className="space-y-2.5 font-mono text-xs uppercase tracking-wider">
-            <li>
-              <Link
-                to="/about"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                About Us
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/privacy-policy"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Privacy Policy
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/terms-conditions"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Terms & Conditions
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/refund-policy"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Refund Policy
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/shipping-policy"
-                className="inline-block text-[hsl(var(--paper))] hover:text-[hsl(var(--mustard))] transition-colors"
-              >
-                Shipping Policy
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h3 className="inline-block font-mono font-bold text-sm uppercase tracking-wider text-[hsl(var(--paper))] bg-[hsl(var(--accent))] px-3 py-1 paper-border shadow-paper-sm mb-5">
-            Contact
-          </h3>
-
-          <div className="space-y-3 font-mono text-xs">
-            <div className="flex items-start gap-3 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] p-2.5 paper-border shadow-paper-sm">
-              <FiMapPin size={18} className="mt-0.5 shrink-0 text-[hsl(var(--accent))]" />
-              <p>Bhubaneswar, Odisha, India</p>
+                <p className="mt-1 text-xs leading-5 text-white/50">
+                  Explore our latest collections and seasonal
+                  offerings.
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] p-2.5 paper-border shadow-paper-sm">
-              <FiPhone size={18} className="shrink-0 text-[hsl(var(--primary))]" />
-              <p>+91 XXXXX XXXXX</p>
-            </div>
-
-            <div className="flex items-center gap-3 bg-[hsl(var(--paper))] text-[hsl(var(--ink))] p-2.5 paper-border shadow-paper-sm">
-              <FiMail size={18} className="shrink-0 text-[hsl(var(--primary))]" />
-              <p>hello@beyondwaste.in</p>
-            </div>
+            <Link
+              to="/shop"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F5F8EA] px-5 py-2.5 text-xs font-semibold text-[#294536] transition hover:bg-white"
+            >
+              Explore Shop
+              <FiArrowUpRight size={14} />
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Bottom Section */}
-      <div className="border-t border-[hsl(var(--paper))/0.2]">
-        <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center gap-4 font-mono text-xs uppercase tracking-wider text-[hsl(var(--paper))/0.8]">
-          <p>© {year} Beyond Waste. All Rights Reserved.</p>
-          <p className="inline-block bg-[hsl(var(--clay))] text-[hsl(var(--ink))] px-3 py-1 paper-border shadow-paper-sm font-bold">
-            Made with 🌱 for a Sustainable Future.
+      {/* =====================================================
+          BOTTOM BAR
+      ===================================================== */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-white/45">
+            © {year} WellDigit. All Rights Reserved.
           </p>
+
+          <div className="flex items-center gap-2 text-xs text-white/45">
+            <FiSun
+              size={12}
+              className="text-[#C6A548]"
+            />
+            <span>Made with care for a more conscious future.</span>
+          </div>
         </div>
       </div>
     </footer>
@@ -203,3 +332,4 @@ const Footer = () => {
 };
 
 export default Footer;
+

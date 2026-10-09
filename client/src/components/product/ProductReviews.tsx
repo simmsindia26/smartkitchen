@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { FiStar } from "react-icons/fi";
+import {
+  FiStar,
+  FiMessageCircle,
+  FiSun,
+  FiUser,
+} from "react-icons/fi";
 import api from "../../services/api";
 
 interface Review {
   _id: string;
-
   rating: number;
-
   review: string;
-
   createdAt: string;
 
   user: {
@@ -32,122 +34,355 @@ const ProductReviews = ({ productId }: Props) => {
 
   const fetchReviews = async () => {
     try {
+      setLoading(true);
+
       const res = await api.get(`/reviews/${productId}`);
 
-      setReviews(res.data.data);
+      setReviews(res.data.data || []);
     } catch (error) {
-      console.error("Failed to fetch reviews:", error);
+      console.error(
+        "Failed to fetch reviews:",
+        error
+      );
+
+      setReviews([]);
     } finally {
       setLoading(false);
     }
   };
 
+  /* =========================================
+     LOADING STATE
+  ========================================== */
+
   if (loading) {
     return (
-      <section className="mt-16 border-t border-[hsl(var(--ink))/0.15] pt-12">
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[hsl(var(--ink))]">
-          Customer Reviews
-        </h2>
-        <div className="mt-6 font-mono text-xs text-[hsl(var(--ink))/0.5] uppercase tracking-wider">
-          Loading reviews...
+      <section className="mt-14 border-t border-[#E4E2D5] pt-10 md:mt-16 md:pt-12">
+        <div className="mx-auto max-w-5xl">
+
+          {/* Header */}
+          <div className="mb-8">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#71805B]">
+              <FiSun className="h-4 w-4 text-[#C6A548]" />
+              Customer Feedback
+            </div>
+
+            <h2
+              className="text-2xl font-bold text-[#294536] sm:text-3xl"
+              style={{
+                fontFamily: "Playfair Display, serif",
+              }}
+            >
+              Customer Reviews
+            </h2>
+          </div>
+
+          {/* Loading Skeleton */}
+          <div className="space-y-5">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="
+                  animate-pulse
+                  border-b
+                  border-[#E8E7DC]
+                  pb-6
+                "
+              >
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-[#E9EBDD]" />
+
+                  <div className="space-y-2">
+                    <div className="h-3 w-28 bg-[#E9EBDD]" />
+                    <div className="h-2 w-20 bg-[#E9EBDD]" />
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  <div className="h-3 w-full bg-[#E9EBDD]" />
+                  <div className="h-3 w-4/5 bg-[#E9EBDD]" />
+                </div>
+              </div>
+            ))}
+          </div>
+
         </div>
       </section>
     );
   }
 
   return (
-    <section className="mt-16 border-t border-[hsl(var(--ink))/0.15] pt-12">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[hsl(var(--ink))]">
-          Customer Reviews
-        </h2>
+    <section className="mt-14 border-t border-[#E4E2D5] pt-10 md:mt-16 md:pt-12">
+      <div className="mx-auto max-w-5xl">
 
-        {reviews.length > 0 && (
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[hsl(var(--ink))/0.6]">
-            {reviews.length} {reviews.length === 1 ? "Review" : "Reviews"}
-          </span>
-        )}
-      </div>
+        {/* =========================================
+            HEADER
+        ========================================== */}
 
-      {/* Empty State - Borderless Paper Note */}
-      {reviews.length === 0 ? (
-        <div className="py-8 font-mono text-left">
-          <h3 className="text-base font-bold text-[hsl(var(--ink))] uppercase tracking-wider">
-            No Reviews Yet
-          </h3>
-          <p className="mt-1 text-xs text-[hsl(var(--ink))/0.6]">
-            Be the first to review this product.
-          </p>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+
+          <div>
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#71805B]">
+              <FiSun className="h-4 w-4 text-[#C6A548]" />
+              Customer Feedback
+            </div>
+
+            <h2
+              className="text-2xl font-bold text-[#294536] sm:text-3xl"
+              style={{
+                fontFamily: "Playfair Display, serif",
+              }}
+            >
+              Customer Reviews
+            </h2>
+
+            <p className="mt-2 text-sm text-[#7A806F]">
+              See what our customers have to say.
+            </p>
+          </div>
+
+          {/* Review Count */}
+          {reviews.length > 0 && (
+            <div
+              className="
+                inline-flex
+                w-fit
+                items-center
+                gap-2
+                border
+                border-[#DCE4C7]
+                bg-[#F5F8EA]
+                px-3
+                py-2
+                text-xs
+                font-semibold
+                uppercase
+                tracking-[0.08em]
+                text-[#536A35]
+              "
+            >
+              <FiMessageCircle className="h-4 w-4" />
+
+              {reviews.length}{" "}
+              {reviews.length === 1
+                ? "Review"
+                : "Reviews"}
+            </div>
+          )}
         </div>
-      ) : (
-        /* Reviews List - Divided Rows with Clean Spacing */
-        <div className="divide-y divide-[hsl(var(--ink))/0.15]">
-          {reviews.map((review) => {
-            const initial = review.user?.firstName
-              ? review.user.firstName.charAt(0).toUpperCase()
-              : "?";
 
-            return (
-              <div key={review._id} className="py-6 first:pt-0 last:pb-0 space-y-3">
-                {/* User & Rating Header Line */}
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    {/* User Avatar / Fallback Initial */}
-                    {review.user?.profileImage ? (
-                      <img
-                        src={review.user.profileImage}
-                        alt={review.user.firstName}
-                        className="w-9 h-9 object-cover paper-border"
-                      />
-                    ) : (
-                      <div className="w-9 h-9 bg-[hsl(var(--clay))] text-[hsl(var(--ink))] font-mono font-bold text-sm flex items-center justify-center paper-border shrink-0">
-                        {initial}
+        {/* Decorative Divider */}
+        <div className="mb-8 flex items-center gap-3">
+          <span className="h-px w-12 bg-[#C6A548]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#8CA15C]" />
+          <span className="h-px flex-1 bg-[#E8E7DC]" />
+        </div>
+
+        {/* =========================================
+            EMPTY STATE
+        ========================================== */}
+
+        {reviews.length === 0 ? (
+          <div
+            className="
+              border
+              border-[#DCE4C7]
+              bg-[#F7F9ED]
+              px-6
+              py-10
+              text-center
+            "
+          >
+            <div
+              className="
+                mx-auto
+                flex
+                h-12
+                w-12
+                items-center
+                justify-center
+                bg-[#E7EDD4]
+                text-[#657A3D]
+              "
+            >
+              <FiMessageCircle className="h-5 w-5" />
+            </div>
+
+            <h3
+              className="
+                mt-4
+                text-lg
+                font-semibold
+                text-[#294536]
+              "
+            >
+              No Reviews Yet
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#737A70]">
+              Be the first to share your experience
+              with this product.
+            </p>
+          </div>
+        ) : (
+          /* =========================================
+             REVIEWS LIST
+          ========================================== */
+
+          <div className="divide-y divide-[#E8E7DC]">
+
+            {reviews.map((review) => {
+              const firstName =
+                review.user?.firstName || "";
+
+              const lastName =
+                review.user?.lastName || "";
+
+              const initial = firstName
+                ? firstName.charAt(0).toUpperCase()
+                : "U";
+
+              const fullName =
+                `${firstName} ${lastName}`.trim() ||
+                "Customer";
+
+              const formattedDate =
+                new Date(
+                  review.createdAt
+                ).toLocaleDateString(undefined, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                });
+
+              return (
+                <article
+                  key={review._id}
+                  className="
+                    py-7
+                    first:pt-0
+                    last:pb-0
+                  "
+                >
+                  {/* =================================
+                      USER HEADER
+                  ================================== */}
+
+                  <div className="flex items-start justify-between gap-4">
+
+                    <div className="flex min-w-0 items-center gap-3">
+
+                      {/* Avatar */}
+                      {review.user?.profileImage ? (
+                        <img
+                          src={review.user.profileImage}
+                          alt={fullName}
+                          className="
+                            h-11
+                            w-11
+                            shrink-0
+                            rounded-full
+                            border
+                            border-[#DCE4C7]
+                            object-cover
+                          "
+                        />
+                      ) : (
+                        <div
+                          className="
+                            flex
+                            h-11
+                            w-11
+                            shrink-0
+                            items-center
+                            justify-center
+                            rounded-full
+                            bg-[#E8EED9]
+                            text-sm
+                            font-semibold
+                            text-[#536A35]
+                          "
+                        >
+                          {initial}
+                        </div>
+                      )}
+
+                      {/* User Info */}
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-semibold text-[#294536] sm:text-base">
+                          {fullName}
+                        </h3>
+
+                        <p className="mt-0.5 text-xs text-[#8A8F82]">
+                          {formattedDate}
+                        </p>
                       </div>
-                    )}
+                    </div>
 
-                    <div>
-                      <h3 className="font-sans font-bold text-base text-[hsl(var(--ink))] leading-tight">
-                        {review.user?.firstName} {review.user?.lastName}
-                      </h3>
-                      <p className="font-mono text-[11px] text-[hsl(var(--ink))/0.5] mt-0.5">
-                        {new Date(review.createdAt).toLocaleDateString(
-                          undefined,
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          }
-                        )}
-                      </p>
+                    {/* =================================
+                        STAR RATING
+                    ================================== */}
+
+                    <div
+                      className="
+                        flex
+                        shrink-0
+                        items-center
+                        gap-0.5
+                        border
+                        border-[#E3D7A7]
+                        bg-[#FFF8DF]
+                        px-2.5
+                        py-1.5
+                      "
+                    >
+                      {[1, 2, 3, 4, 5].map(
+                        (star) => (
+                          <FiStar
+                            key={star}
+                            className={`
+                              h-3.5
+                              w-3.5
+                              ${
+                                star <=
+                                review.rating
+                                  ? "fill-[#C6A548] text-[#C6A548]"
+                                  : "text-[#D4D2C5]"
+                              }
+                            `}
+                          />
+                        )
+                      )}
                     </div>
                   </div>
 
-                  {/* Stars Rating Display */}
-                  <div className="flex items-center gap-1 bg-[hsl(var(--mustard))] px-2 py-0.5 paper-border shadow-paper-sm shrink-0">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <FiStar
-                        key={star}
-                        size={12}
-                        className={
-                          star <= review.rating
-                            ? "fill-[hsl(var(--ink))] text-[hsl(var(--ink))]"
-                            : "text-[hsl(var(--ink))/0.3]"
-                        }
-                      />
-                    ))}
-                  </div>
-                </div>
+                  {/* =================================
+                      REVIEW TEXT
+                  ================================== */}
 
-                {/* Review Body */}
-                <p className="text-sm leading-relaxed text-[hsl(var(--ink))/0.85] font-sans pl-12">
-                  {review.review}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  <div className="mt-4 pl-0 sm:pl-14">
+                    <p
+                      className="
+                        text-sm
+                        leading-7
+                        text-[#626B60]
+                      "
+                    >
+                      {review.review}
+                    </p>
+                  </div>
+
+                  {/* Verified / Natural Accent */}
+                  <div className="mt-4 flex items-center gap-1.5 pl-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A966E] sm:pl-14">
+                    <FiSun className="h-3 w-3 text-[#C6A548]" />
+                    Customer Experience
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 };

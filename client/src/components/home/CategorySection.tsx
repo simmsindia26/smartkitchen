@@ -35,92 +35,181 @@ const CategorySection = () => {
   if (!loading && !categories.length) return null;
 
   return (
-    <section className="bg-[#FAFBF9] py-20 text-gray-800">
-      <div className="container mx-auto px-4 max-w-7xl">
-        {/* Section Header */}
-        <div className="mb-14 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/80 px-4 py-1.5 text-xs font-semibold text-[#315C43] mb-3">
+    <section className="bg-[#FFFDF5] py-16 md:py-20 text-[#294536]">
+      <div className="container mx-auto max-w-7xl px-4">
+
+        {/* =========================
+            SECTION HEADER
+        ========================== */}
+        <div className="mb-12 text-center">
+
+          {/* Small Label */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D9E5B6] bg-[#F2F7DF] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#55752F]">
             <FiGrid className="h-3.5 w-3.5" />
-            Categories
+            Our Collections
           </div>
+
+          {/* Heading */}
           <h2
-            className="text-4xl md:text-5xl font-bold text-gray-900"
+            className="text-3xl font-bold leading-tight text-[#294536] sm:text-4xl md:text-5xl"
             style={{ fontFamily: "Playfair Display, serif" }}
           >
-            Browse Collections
+            Discover Nature's Goodness
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base md:text-lg text-gray-600">
-            Explore our handcrafted sustainable collections designed for everyday eco-friendly living.
+
+          {/* Description */}
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#6B756A] sm:text-base">
+            Explore our thoughtfully curated Ayurvedic and natural collections,
+            crafted to bring the goodness of nature into your everyday life.
           </p>
+
+          {/* Decorative Element */}
+          <div className="mx-auto mt-6 flex items-center justify-center gap-3">
+            <span className="h-px w-10 bg-[#D9C76C]" />
+            <span className="h-2 w-2 rounded-full bg-[#C89B3C]" />
+            <span className="h-px w-10 bg-[#D9C76C]" />
+          </div>
         </div>
 
-        {/* Content / Skeleton Grid */}
+        {/* =========================
+            CATEGORY GRID
+        ========================== */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {loading
-            ? // Loading Skeletons
-              Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="animate-pulse overflow-hidden rounded-3xl bg-white border border-gray-100 shadow-sm"
-                >
-                  <div className="h-64 w-full bg-gray-200" />
-                  <div className="p-6 text-center space-y-3">
-                    <div className="h-6 w-3/4 bg-gray-200 rounded mx-auto" />
-                    <div className="h-4 w-1/2 bg-gray-200 rounded mx-auto" />
-                    <div className="h-4 w-1/3 bg-gray-200 rounded mx-auto pt-2" />
-                  </div>
+
+          {loading ? (
+            /* =========================
+               SKELETON
+            ========================== */
+            Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="overflow-hidden border border-[#E8E5D6] bg-white shadow-sm"
+              >
+                <div className="h-60 animate-pulse bg-[#E9E8DD]" />
+
+                <div className="space-y-3 p-5">
+                  <div className="mx-auto h-5 w-3/4 animate-pulse bg-[#E9E8DD]" />
+                  <div className="mx-auto h-4 w-1/2 animate-pulse bg-[#E9E8DD]" />
+                  <div className="mx-auto h-4 w-1/3 animate-pulse bg-[#E9E8DD]" />
                 </div>
-              ))
-            : // Category Cards
-              categories.map((category) => (
-               <Link
-  key={category._id}
-  to={`/shop?category=${category.slug}`}
-  className="group relative flex flex-col overflow-hidden rounded-3xl bg-white border border-gray-200/80 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-300"
->
-                  {/* Image Container */}
-                  <div className="relative h-64 w-full overflow-hidden bg-emerald-50/50">
+              </div>
+            ))
+          ) : (
+            categories.map((category, index) => {
+
+              /*
+               * Alternating soft Ayurvedic backgrounds
+               * to make the grid more vibrant.
+               */
+              const backgrounds = [
+                "bg-[#F1F6E5]",
+                "bg-[#FFF5D8]",
+                "bg-[#F8EDE3]",
+                "bg-[#E8F2ED]",
+              ];
+
+              const bgColor =
+                backgrounds[index % backgrounds.length];
+
+              return (
+                <Link
+                  key={category._id}
+                  to={`/shop?category=${category.slug}`}
+                  className="group relative overflow-hidden border border-[#E5E1D2] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#B9C98C] hover:shadow-[0_12px_35px_rgba(65,85,48,0.12)]"
+                >
+                  {/* =========================
+                      IMAGE
+                  ========================== */}
+                  <div
+                    className={`relative h-60 w-full overflow-hidden ${bgColor}`}
+                  >
                     <img
-                      src={category.image?.url || "/placeholder.jpg"}
+                      src={
+                        category.image?.url ||
+                        "/placeholder.jpg"
+                      }
                       alt={category.name}
                       onError={(e) => {
-                        // Fallback image if link fails
-                        (e.target as HTMLImageElement).src =
+                        const target =
+                          e.target as HTMLImageElement;
+
+                        target.src =
                           "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=800";
                       }}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    
-                    {/* Floating Product Count Badge */}
-                    <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-gray-800 shadow-xs">
-                      <FiPackage className="h-3 w-3 text-[#315C43]" />
-                      {category.productCount} Items
-                    </span>
+
+                    {/* Soft image overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#263D2E]/35 via-transparent to-transparent opacity-60" />
+
+                    {/* Product Count */}
+                    <div className="absolute right-4 top-4">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-xs font-medium text-[#40583E] shadow-sm backdrop-blur-sm">
+                        <FiPackage className="h-3.5 w-3.5 text-[#8B7028]" />
+
+                        {category.productCount}{" "}
+                        {category.productCount === 1
+                          ? "Product"
+                          : "Products"}
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-6 text-center">
-                    <div>
-                      <h3 className="text-xl font-bold text-gray-900 transition-colors duration-200 group-hover:text-[#315C43]">
-                        {category.name}
-                      </h3>
-                      <p className="mt-1 text-sm text-gray-500">
-                        {category.productCount}{" "}
-                        {category.productCount === 1 ? "Product" : "Products"}
-                      </p>
+                  {/* =========================
+                      CONTENT
+                  ========================== */}
+                  <div className="px-5 py-5">
+
+                    <div className="flex items-start justify-between gap-4">
+
+                      <div>
+                        <h3 className="text-lg font-semibold text-[#294536] transition-colors duration-200 group-hover:text-[#6C7E32]">
+                          {category.name}
+                        </h3>
+
+                        <p className="mt-1 text-sm text-[#858B7E]">
+                          {category.productCount}{" "}
+                          {category.productCount === 1
+                            ? "natural product"
+                            : "natural products"}
+                        </p>
+                      </div>
+
+                      {/* Arrow */}
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DCE3C8] bg-[#F7F9ED] text-[#64783A] transition-all duration-300 group-hover:border-[#B8C98C] group-hover:bg-[#EAF1D7]">
+                        <FiArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                      </span>
                     </div>
 
-                    <div className="mt-5 pt-3 border-t border-gray-100">
-                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#315C43] transition-all group-hover:gap-3">
+                    {/* Bottom Accent */}
+                    <div className="mt-5 flex items-center gap-2">
+                      <span className="h-1 w-8 rounded-full bg-[#C6A548] transition-all duration-300 group-hover:w-12" />
+
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#71805B]">
                         Explore Collection
-                        <FiArrowRight className="h-4 w-4" />
                       </span>
                     </div>
                   </div>
                 </Link>
-              ))}
+              );
+            })
+          )}
         </div>
+
+        {/* =========================
+            VIEW ALL
+        ========================== */}
+        {!loading && categories.length > 0 && (
+          <div className="mt-10 text-center">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 border-b border-[#7B8D4A] pb-1 text-sm font-semibold text-[#536A35] transition-all hover:gap-3 hover:text-[#294536]"
+            >
+              View All Collections
+              <FiArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );
