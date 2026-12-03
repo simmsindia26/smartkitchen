@@ -23,15 +23,15 @@ const generateInvoice = (order, res) => {
 
   doc
     .fontSize(24)
-    .fillColor("#315C43")
-    .text("BEYOND WASTE", {
+    .fillColor("#1E352B")
+    .text("SMART KITCHEN", {
       align: "center",
     });
 
   doc
     .fontSize(11)
     .fillColor("#555")
-    .text("Sustainable Lifestyle Products", {
+    .text("Smart Appliances & Chef-Grade Cookware", {
       align: "center",
     });
 
@@ -196,14 +196,14 @@ const generateInvoice = (order, res) => {
     .fontSize(10)
     .fillColor("#777")
     .text(
-      "Thank you for shopping with Beyond Waste.",
+      "Thank you for shopping with Smart Kitchen.",
       {
         align: "center",
       }
     );
 
   doc.text(
-    "www.beyondwaste.in",
+    "www.smartkitchen.in",
     {
       align: "center",
     }

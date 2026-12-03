@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Package,
   Shapes,
+  Tag,
   CalendarDays,
   PartyPopper,
   Newspaper,
@@ -14,6 +15,7 @@ import {
   X,
   Leaf,
   Sliders,
+  Bell,
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -45,6 +47,11 @@ const menus = [
     path: "/categories",
   },
   {
+    title: "Brands",
+    icon: Tag,
+    path: "/brands",
+  },
+  {
     title: "Festivals",
     icon: PartyPopper,
     path: "/festivals",
@@ -54,6 +61,11 @@ const menus = [
     icon: CalendarDays,
     path: "/events",
   },
+  {
+  title: "Announcements",
+  path: "/admin/announcements",
+  icon: Bell,
+},
   {
     title: "Blogs",
     icon: Newspaper,

@@ -10,6 +10,7 @@ import {
   getFeaturedProducts,
   getProductsByCategory,
   getProductsByFestival,
+  getProductsByBrand,
 } from "../controllers/product.controller.js";
 
 import protect from "../middlewares/auth.middleware.js";
@@ -37,6 +38,11 @@ router.get(
 router.get(
   "/festival/:festivalId",
   getProductsByFestival
+);
+
+router.get(
+  "/brand/:brandId",
+  getProductsByBrand
 );
 
 /* -------------------------------------------------------------------------- */

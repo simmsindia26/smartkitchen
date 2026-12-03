@@ -14,6 +14,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import api from "../../services/api";
+import DOMPurify from "dompurify";
 
 interface Product {
   _id: string;
@@ -33,6 +34,14 @@ interface Product {
   discountPrice: number;
 
   stock: number;
+
+  weight?: number;
+
+  height?: number;
+
+  length?: number;
+
+  breadth?: number;
 
   sku?: string;
 
@@ -58,12 +67,24 @@ interface Product {
     _id: string;
     name: string;
     slug: string;
-  };
+  } | string;
+
+  categories?: ({
+    _id: string;
+    name: string;
+    slug: string;
+  } | string)[];
 
   festival?: {
     _id: string;
     name: string;
     slug: string;
+  };
+
+  brand?: {
+    _id: string;
+    name: string;
+    slug?: string;
   };
 }
 
@@ -315,12 +336,26 @@ const ProductDetails = () => {
               />
 
               <Info
-                label="Category"
+                label="Categories"
                 value={
-                  product.category?.name || "-"
+                  product.categories?.length
+                    ? product.categories
+                        .map((category) =>
+                          typeof category === "string" ? category : category.name
+                        )
+                        .join(", ")
+                    : product.category
+                      ? typeof product.category === "string"
+                        ? product.category
+                        : product.category.name
+                      : "-"
                 }
               />
 
+              <Info
+                label="Brand"
+                value={product.brand?.name || "-"}
+              />
               <Info
                 label="Festival"
                 value={
@@ -329,10 +364,20 @@ const ProductDetails = () => {
               />
 
               {!isDigital && (
-                <Info
-                  label="Stock"
-                  value={String(product.stock)}
-                />
+                <>
+                  <Info
+                    label="Stock"
+                    value={String(product.stock)}
+                  />
+                  <Info
+                    label="Weight"
+                    value={`${product.weight ?? 0} kg`}
+                  />
+                  <Info
+                    label="Dimensions (L × B × H)"
+                    value={`${product.length ?? 0} × ${product.breadth ?? 0} × ${product.height ?? 0} m`}
+                  />
+                </>
               )}
 
               {isDigital && (
@@ -520,9 +565,10 @@ const ProductDetails = () => {
         <div
           className="prose max-w-none text-slate-600"
           dangerouslySetInnerHTML={{
-            __html:
+            __html: DOMPurify.sanitize(
               product.description ||
-              "<p>No description available.</p>",
+                "<p>No description available.</p>"
+            ),
           }}
         />
 

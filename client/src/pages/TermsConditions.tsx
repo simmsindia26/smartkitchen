@@ -1,5 +1,4 @@
 import {
-  FiAlertTriangle,
   FiCheckCircle,
   FiCreditCard,
   FiFeather,
@@ -16,11 +15,11 @@ import {
 
 const TermsConditions = () => {
   return (
-    <div className="bg-[#FAFBF9] min-h-screen py-16 text-gray-800">
+    <div className="bg-[#0C0D0E] min-h-screen py-16 text-gray-800">
       <section className="container mx-auto px-4 max-w-5xl">
         {/* Header */}
         <div className="mb-12 border-b border-gray-200 pb-8">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-xs font-semibold text-[#315C43] mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-xs font-semibold text-[#E59819] mb-4">
             <FiFileText />
             Legal Guidelines & Terms
           </div>
@@ -38,18 +37,18 @@ const TermsConditions = () => {
         {/* Section 1: Acceptance of Terms */}
         <div className="mb-10 rounded-3xl bg-white p-8 shadow-sm border border-emerald-900/10">
           <div className="flex items-center gap-3 mb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-[#E59819]">
               <FiCheckCircle className="h-5 w-5" />
             </div>
             <h2
-              className="text-2xl font-bold text-[#315C43]"
+              className="text-2xl font-bold text-[#E59819]"
               style={{ fontFamily: "Playfair Display, serif" }}
             >
               1. Acceptance of Terms
             </h2>
           </div>
           <p className="text-gray-600 leading-relaxed">
-            By accessing or using <strong>Beyond Waste</strong>, you agree to comply with and be bound by these Terms & Conditions. If you do not agree with any portion of these terms, please refrain from using our platform or services.
+            By accessing or using <strong>Smart Kitchen</strong>, you agree to comply with and be bound by these Terms & Conditions. If you do not agree with any portion of these terms, please refrain from using our platform or services.
           </p>
         </div>
 
@@ -57,23 +56,23 @@ const TermsConditions = () => {
         <div className="grid gap-8 md:grid-cols-2">
           {/* Products */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiFeather className="h-6 w-6" />
             </div>
             <h2
               className="text-xl font-bold text-gray-900"
               style={{ fontFamily: "Playfair Display, serif" }}
             >
-              2. Handcrafted & Upcycled Products
+              2. Smart Appliances & Cookware Products
             </h2>
             <p className="text-sm text-gray-600 leading-relaxed">
-              Every Beyond Waste creation is handcrafted using recycled, reclaimed, or upcycled materials. Due to the artisanal nature of our goods, subtle variations in color, texture, shape, or finish are natural and celebrate each item's unique identity.
+              Every Smart Kitchen appliance and cookware product is engineered to high culinary standards. Specifications, dimensions, and capacities are clearly stated on individual product pages. Please read user instructions and safety manuals before use.
             </p>
           </div>
 
           {/* Pricing */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiTag className="h-6 w-6" />
             </div>
             <h2
@@ -89,7 +88,7 @@ const TermsConditions = () => {
 
           {/* Orders */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiShoppingBag className="h-6 w-6" />
             </div>
             <h2
@@ -105,7 +104,7 @@ const TermsConditions = () => {
 
           {/* Payments */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiCreditCard className="h-6 w-6" />
             </div>
             <h2
@@ -121,7 +120,7 @@ const TermsConditions = () => {
 
           {/* Shipping */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiTruck className="h-6 w-6" />
             </div>
             <h2
@@ -137,7 +136,7 @@ const TermsConditions = () => {
 
           {/* Intellectual Property */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
             </div>
             <h2
               className="text-xl font-bold text-gray-900"
@@ -146,13 +145,13 @@ const TermsConditions = () => {
               7. Intellectual Property
             </h2>
             <p className="text-sm text-gray-600 leading-relaxed">
-              All website materials—including product photography, artwork, logos, copy, visual layouts, and brand assets—are owned by Beyond Waste. Unauthorized duplication or redistribution is strictly prohibited.
+              All website materials—including product photography, artwork, logos, copy, visual layouts, and brand assets—are owned by Smart Kitchen. Unauthorized duplication or redistribution is strictly prohibited.
             </p>
           </div>
 
           {/* User Responsibilities */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiUserCheck className="h-6 w-6" />
             </div>
             <h2
@@ -181,14 +180,14 @@ const TermsConditions = () => {
               9. Limitation of Liability
             </h2>
             <p className="text-sm text-gray-600 leading-relaxed">
-              Beyond Waste shall not be held liable for indirect, incidental, or consequential damages resulting from site usage, purchasing decisions, or product handling, except where mandated by statutory law.
+              Smart Kitchen shall not be held liable for indirect, incidental, or consequential damages resulting from site usage, purchasing decisions, or product handling, except where mandated by statutory law.
             </p>
           </div>
         </div>
 
         {/* Changes to Terms */}
         <div className="mt-8 rounded-3xl bg-white p-8 shadow-sm border border-gray-100 flex gap-4 items-start">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-[#315C43] shrink-0">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-[#E59819] shrink-0">
             <FiRefreshCw className="h-5 w-5" />
           </div>
           <div>
@@ -205,7 +204,7 @@ const TermsConditions = () => {
         </div>
 
         {/* Contact Support Section */}
-        <div className="mt-12 rounded-3xl bg-[#315C43] p-8 md:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+        <div className="mt-12 rounded-3xl bg-[#0E0F13] p-8 md:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
           <div className="space-y-2 text-center md:text-left">
             <div className="inline-flex items-center gap-2 text-emerald-200 text-sm font-semibold">
               <FiHelpCircle /> Questions About Terms?
@@ -223,7 +222,7 @@ const TermsConditions = () => {
 
           <a
             href="mailto:hello@beyondwaste.in"
-            className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-semibold text-[#315C43] transition hover:bg-emerald-50 shadow-md shrink-0"
+            className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-semibold text-[#E59819] transition hover:bg-emerald-50 shadow-md shrink-0"
           >
             <FiMail className="h-5 w-5" />
             hello@beyondwaste.in

@@ -288,20 +288,20 @@ const MyServices = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FFFDF5] px-4 py-20">
+      <div className="min-h-screen bg-[#0C0D0E] px-4 py-20">
         <div className="mx-auto flex max-w-md flex-col items-center justify-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5F8EA]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E59819]/15 text-[#E59819]">
             <Leaf
               size={24}
-              className="animate-pulse text-[#6C7E32]"
+              className="animate-pulse text-[#E59819]"
             />
           </div>
 
           <div className="mt-5 h-1.5 w-28 overflow-hidden rounded-full bg-[#E7E9DE]">
-            <div className="h-full w-1/2 animate-pulse rounded-full bg-[#6C7E32]" />
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-[#E59819]" />
           </div>
 
-          <p className="mt-4 text-sm text-[#737A70]">
+          <p className="mt-4 text-sm text-[#9CA3AF]">
             Loading your services...
           </p>
         </div>
@@ -314,12 +314,12 @@ const MyServices = () => {
   ============================================================ */
 
   return (
-    <div className="min-h-screen bg-[#FFFDF5] text-[#294536]">
+    <div className="min-h-screen bg-[#0C0D0E] text-white">
       {/* ========================================================
           HEADER
       ======================================================== */}
 
-      <section className="border-b border-[#E8E7DC] bg-white/70 backdrop-blur-xl">
+      <section className="border-b border-white/[0.08] bg-[#131418]/85 backdrop-blur-xl backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -327,25 +327,25 @@ const MyServices = () => {
                 className="
                   inline-flex items-center gap-2
                   rounded-full
-                  border border-[#DDE5CE]
-                  bg-[#F5F8EA]
+                  border border-[#E59819]/30
+                  bg-[#E59819]/15 text-[#E59819]
                   px-3.5 py-1.5
                   text-[10px]
                   font-bold
                   uppercase
                   tracking-[0.16em]
-                  text-[#6C7E32]
+                  text-[#E59819]
                 "
               >
                 <Wrench size={13} />
                 Services
               </div>
 
-              <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-[#294536] sm:text-4xl md:text-5xl">
+              <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">
                 My Booked Services
               </h1>
 
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-[#737A70] sm:text-base">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[#9CA3AF] sm:text-base">
                 Track your service bookings, schedules,
                 payment status and booking details in one
                 place.
@@ -358,7 +358,7 @@ const MyServices = () => {
               className="
                 inline-flex items-center justify-center gap-2
                 rounded-xl
-                bg-[#294536]
+                bg-[#E59819] text-black
                 px-5 py-3.5
                 text-sm font-semibold
                 text-white
@@ -425,27 +425,27 @@ const MyServices = () => {
           <div
             className="
               rounded-2xl
-              border border-[#E4E2D5]
-              bg-white
+              border border-white/10
+              bg-[#131418]/90 text-white backdrop-blur-xl
               p-5
               shadow-[0_8px_30px_rgba(41,69,54,0.04)]
             "
           >
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#858B7E]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
                 Total
               </p>
 
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5F8EA] text-[#6C7E32]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
                 <Wrench size={15} />
               </div>
             </div>
 
-            <p className="mt-3 font-display text-2xl font-semibold text-[#294536] sm:text-3xl">
+            <p className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">
               {stats.total}
             </p>
 
-            <p className="mt-1 text-xs text-[#858B7E]">
+            <p className="mt-1 text-xs text-[#9CA3AF]">
               All bookings
             </p>
           </div>
@@ -454,8 +454,8 @@ const MyServices = () => {
           <div
             className="
               rounded-2xl
-              border border-[#E4E2D5]
-              bg-white
+              border border-white/10
+              bg-[#131418]/90 text-white backdrop-blur-xl
               p-5
               shadow-[0_8px_30px_rgba(41,69,54,0.04)]
             "
@@ -470,11 +470,11 @@ const MyServices = () => {
               </div>
             </div>
 
-            <p className="mt-3 font-display text-2xl font-semibold text-[#294536] sm:text-3xl">
+            <p className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">
               {stats.pending}
             </p>
 
-            <p className="mt-1 text-xs text-[#858B7E]">
+            <p className="mt-1 text-xs text-[#9CA3AF]">
               Awaiting confirmation
             </p>
           </div>
@@ -483,8 +483,8 @@ const MyServices = () => {
           <div
             className="
               rounded-2xl
-              border border-[#E4E2D5]
-              bg-white
+              border border-white/10
+              bg-[#131418]/90 text-white backdrop-blur-xl
               p-5
               shadow-[0_8px_30px_rgba(41,69,54,0.04)]
             "
@@ -499,11 +499,11 @@ const MyServices = () => {
               </div>
             </div>
 
-            <p className="mt-3 font-display text-2xl font-semibold text-[#294536] sm:text-3xl">
+            <p className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">
               {stats.active}
             </p>
 
-            <p className="mt-1 text-xs text-[#858B7E]">
+            <p className="mt-1 text-xs text-[#9CA3AF]">
               Confirmed / ongoing
             </p>
           </div>
@@ -512,8 +512,8 @@ const MyServices = () => {
           <div
             className="
               rounded-2xl
-              border border-[#E4E2D5]
-              bg-white
+              border border-white/10
+              bg-[#131418]/90 text-white backdrop-blur-xl
               p-5
               shadow-[0_8px_30px_rgba(41,69,54,0.04)]
             "
@@ -528,11 +528,11 @@ const MyServices = () => {
               </div>
             </div>
 
-            <p className="mt-3 font-display text-2xl font-semibold text-[#294536] sm:text-3xl">
+            <p className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">
               {stats.completed}
             </p>
 
-            <p className="mt-1 text-xs text-[#858B7E]">
+            <p className="mt-1 text-xs text-[#9CA3AF]">
               Successfully completed
             </p>
           </div>
@@ -546,8 +546,8 @@ const MyServices = () => {
           className="
             mb-7
             rounded-2xl
-            border border-[#E4E2D5]
-            bg-white
+            border border-white/10
+            bg-[#131418]/90 text-white backdrop-blur-xl
             p-4
             shadow-[0_8px_30px_rgba(41,69,54,0.04)]
             sm:p-5
@@ -558,7 +558,7 @@ const MyServices = () => {
             <div className="relative flex-1">
               <Search
                 size={17}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#858B7E]"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
               />
 
               <input
@@ -570,14 +570,14 @@ const MyServices = () => {
                   h-12
                   w-full
                   rounded-xl
-                  border border-[#E1E2D8]
-                  bg-[#FFFDF5]
+                  border border-white/10
+                  bg-[#0C0D0E]
                   pl-11 pr-4
                   text-sm
-                  text-[#294536]
+                  text-white
                   outline-none
                   transition
-                  placeholder:text-[#A0A59B]
+                  placeholder:text-gray-500
                   focus:border-[#6C7E32]
                   focus:ring-4
                   focus:ring-[#6C7E32]/10
@@ -592,12 +592,12 @@ const MyServices = () => {
               className="
                 h-12
                 rounded-xl
-                border border-[#E1E2D8]
-                bg-[#FFFDF5]
+                border border-white/10
+                bg-[#0C0D0E]
                 px-4
                 text-sm
                 font-medium
-                text-[#294536]
+                text-white
                 outline-none
                 transition
                 focus:border-[#6C7E32]
@@ -625,13 +625,13 @@ const MyServices = () => {
                 inline-flex h-12
                 items-center justify-center gap-2
                 rounded-xl
-                border border-[#DCDDCF]
-                bg-white
+                border border-white/10
+                bg-[#131418]/90 text-white backdrop-blur-xl
                 px-5
                 text-sm font-semibold
-                text-[#294536]
+                text-white
                 transition
-                hover:bg-[#F5F8EA]
+                hover:bg-[#E59819]/15 text-[#E59819]
                 disabled:cursor-not-allowed
                 disabled:opacity-50
               "
@@ -655,24 +655,24 @@ const MyServices = () => {
           <div
             className="
               rounded-3xl
-              border border-[#E4E2D5]
-              bg-white
+              border border-white/10
+              bg-[#131418]/90 text-white backdrop-blur-xl
               px-6 py-16
               text-center
               shadow-[0_8px_30px_rgba(41,69,54,0.04)]
             "
           >
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F5F8EA] text-[#6C7E32]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
               <Wrench size={27} />
             </div>
 
-            <h2 className="mt-5 font-display text-xl font-semibold text-[#294536] sm:text-2xl">
+            <h2 className="mt-5 font-display text-xl font-semibold text-white sm:text-2xl">
               {bookings.length === 0
                 ? "No services booked yet"
                 : "No matching bookings"}
             </h2>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#858B7E]">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#9CA3AF]">
               {bookings.length === 0
                 ? "Book your first service and it will appear here."
                 : "Try changing your search or status filter."}
@@ -686,7 +686,7 @@ const MyServices = () => {
                   mt-6
                   inline-flex items-center gap-2
                   rounded-xl
-                  bg-[#294536]
+                  bg-[#E59819] text-black
                   px-5 py-3
                   text-sm font-semibold
                   text-white
@@ -720,8 +720,8 @@ const MyServices = () => {
                   className="
                     overflow-hidden
                     rounded-3xl
-                    border border-[#E4E2D5]
-                    bg-white
+                    border border-white/10
+                    bg-[#131418]/90 text-white backdrop-blur-xl
                     shadow-[0_8px_30px_rgba(41,69,54,0.04)]
                     transition
                     hover:shadow-[0_14px_45px_rgba(41,69,54,0.08)]
@@ -731,7 +731,7 @@ const MyServices = () => {
                       CARD HEADER
                   ================================================= */}
 
-                  <div className="border-b border-[#E8E7DC] p-5 sm:p-6">
+                  <div className="border-b border-white/[0.08] p-5 sm:p-6">
                     <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                       <div className="flex gap-4">
                         <div
@@ -739,8 +739,8 @@ const MyServices = () => {
                             hidden h-14 w-14 shrink-0
                             items-center justify-center
                             rounded-2xl
-                            bg-[#F5F8EA]
-                            text-[#6C7E32]
+                            bg-[#E59819]/15 text-[#E59819]
+                            text-[#E59819]
                             sm:flex
                           "
                         >
@@ -749,7 +749,7 @@ const MyServices = () => {
 
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="font-display text-lg font-semibold text-[#294536] sm:text-xl">
+                            <h2 className="font-display text-lg font-semibold text-white sm:text-xl">
                               {booking.service}
                             </h2>
 
@@ -769,7 +769,7 @@ const MyServices = () => {
                             </span>
                           </div>
 
-                          <p className="mt-1 text-xs text-[#858B7E] sm:text-sm">
+                          <p className="mt-1 text-xs text-[#9CA3AF] sm:text-sm">
                             Booked on{" "}
                             {formatCreatedDate(
                               booking.createdAt
@@ -784,7 +784,7 @@ const MyServices = () => {
                                 px-2.5 py-1.5
                                 text-[10px]
                                 font-bold
-                                text-[#596052]
+                                text-[#9CA3AF]
                               "
                             >
                               {booking.bookingCode}
@@ -810,11 +810,11 @@ const MyServices = () => {
 
                       {/* Amount */}
                       <div className="lg:text-right">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#858B7E]">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#9CA3AF]">
                           Service Amount
                         </p>
 
-                        <p className="mt-1 font-display text-2xl font-semibold text-[#294536]">
+                        <p className="mt-1 font-display text-2xl font-semibold text-white">
                           ₹
                           {Number(
                             booking.amount || 0
@@ -845,8 +845,8 @@ const MyServices = () => {
 
                   <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
                     {/* Date */}
-                    <div className="rounded-2xl bg-[#F5F8EA]/65 p-4">
-                      <div className="flex items-center gap-2 text-[#858B7E]">
+                    <div className="rounded-2xl bg-[#E59819]/15 text-[#E59819]/65 p-4">
+                      <div className="flex items-center gap-2 text-[#9CA3AF]">
                         <CalendarDays size={15} />
 
                         <span className="text-[9px] font-bold uppercase tracking-[0.14em]">
@@ -854,7 +854,7 @@ const MyServices = () => {
                         </span>
                       </div>
 
-                      <p className="mt-2 text-sm font-semibold text-[#294536]">
+                      <p className="mt-2 text-sm font-semibold text-white">
                         {formatDate(
                           booking.preferredDate
                         )}
@@ -862,8 +862,8 @@ const MyServices = () => {
                     </div>
 
                     {/* Time */}
-                    <div className="rounded-2xl bg-[#F5F8EA]/65 p-4">
-                      <div className="flex items-center gap-2 text-[#858B7E]">
+                    <div className="rounded-2xl bg-[#E59819]/15 text-[#E59819]/65 p-4">
+                      <div className="flex items-center gap-2 text-[#9CA3AF]">
                         <Clock3 size={15} />
 
                         <span className="text-[9px] font-bold uppercase tracking-[0.14em]">
@@ -871,15 +871,15 @@ const MyServices = () => {
                         </span>
                       </div>
 
-                      <p className="mt-2 text-sm font-semibold text-[#294536]">
+                      <p className="mt-2 text-sm font-semibold text-white">
                         {booking.preferredTime ||
                           "Not specified"}
                       </p>
                     </div>
 
                     {/* Contact */}
-                    <div className="rounded-2xl bg-[#F5F8EA]/65 p-4">
-                      <div className="flex items-center gap-2 text-[#858B7E]">
+                    <div className="rounded-2xl bg-[#E59819]/15 text-[#E59819]/65 p-4">
+                      <div className="flex items-center gap-2 text-[#9CA3AF]">
                         <Phone size={15} />
 
                         <span className="text-[9px] font-bold uppercase tracking-[0.14em]">
@@ -887,14 +887,14 @@ const MyServices = () => {
                         </span>
                       </div>
 
-                      <p className="mt-2 break-all text-sm font-semibold text-[#294536]">
+                      <p className="mt-2 break-all text-sm font-semibold text-white">
                         {booking.phone}
                       </p>
                     </div>
 
                     {/* Payment */}
-                    <div className="rounded-2xl bg-[#F5F8EA]/65 p-4">
-                      <div className="flex items-center gap-2 text-[#858B7E]">
+                    <div className="rounded-2xl bg-[#E59819]/15 text-[#E59819]/65 p-4">
+                      <div className="flex items-center gap-2 text-[#9CA3AF]">
                         <CreditCard size={15} />
 
                         <span className="text-[9px] font-bold uppercase tracking-[0.14em]">
@@ -902,7 +902,7 @@ const MyServices = () => {
                         </span>
                       </div>
 
-                      <p className="mt-2 text-sm font-semibold text-[#294536]">
+                      <p className="mt-2 text-sm font-semibold text-white">
                         {booking.payment?.method ===
                         "UPI"
                           ? "UPI"
@@ -920,22 +920,22 @@ const MyServices = () => {
                       className="
                         flex gap-3
                         rounded-2xl
-                        border border-[#E4E2D5]
-                        bg-[#FFFDF5]
+                        border border-white/10
+                        bg-[#0C0D0E]
                         p-4
                       "
                     >
                       <MapPin
                         size={18}
-                        className="mt-0.5 shrink-0 text-[#6C7E32]"
+                        className="mt-0.5 shrink-0 text-[#E59819]"
                       />
 
                       <div className="min-w-0">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#858B7E]">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
                           Service Address
                         </p>
 
-                        <p className="mt-1 text-sm leading-6 text-[#596052]">
+                        <p className="mt-1 text-sm leading-6 text-[#9CA3AF]">
                           {booking.address}
                         </p>
                       </div>
@@ -948,15 +948,15 @@ const MyServices = () => {
 
                   {(booking.note ||
                     booking.adminNote) && (
-                    <div className="border-t border-[#E8E7DC] px-5 py-5 sm:px-6">
+                    <div className="border-t border-white/[0.08] px-5 py-5 sm:px-6">
                       <div className="grid gap-4 md:grid-cols-2">
                         {booking.note && (
                           <div>
-                            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#858B7E]">
+                            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
                               Your Note
                             </p>
 
-                            <p className="mt-1 text-sm leading-6 text-[#596052]">
+                            <p className="mt-1 text-sm leading-6 text-[#9CA3AF]">
                               {booking.note}
                             </p>
                           </div>
@@ -964,11 +964,11 @@ const MyServices = () => {
 
                         {booking.adminNote && (
                           <div>
-                            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#858B7E]">
+                            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
                               Service Team Note
                             </p>
 
-                            <p className="mt-1 text-sm leading-6 text-[#596052]">
+                            <p className="mt-1 text-sm leading-6 text-[#9CA3AF]">
                               {booking.adminNote}
                             </p>
                           </div>

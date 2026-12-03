@@ -3,21 +3,7 @@ import { Link } from "react-router-dom";
 import { FiStar, FiArrowRight, FiPackage } from "react-icons/fi";
 import api from "../../services/api";
 import ProductGrid from "../product/ProductGrid";
-
-interface Product {
-  _id: string;
-  name: string;
-  slug: string;
-  images: {
-    url: string;
-    public_id: string;
-  }[];
-  price: number;
-  discountPrice: number;
-  featured: boolean;
-  stock: number;
-  rating: number;
-}
+import type { Product } from "../product/ProductCard";
 
 interface Festival {
   _id: string;
@@ -43,8 +29,10 @@ const FestivalSection = () => {
   const loadFestival = async () => {
     try {
       const res = await api.get("/festivals/current");
-      setFestival(res.data.data.festival);
-      setProducts(res.data.data.products || []);
+      if (res.data?.data?.festival) {
+        setFestival(res.data.data.festival);
+        setProducts(res.data.data.products || []);
+      }
     } catch (err) {
       console.error("Failed to load current festival:", err);
     } finally {
@@ -52,21 +40,18 @@ const FestivalSection = () => {
     }
   };
 
-  // ---------------------------------------------------------------------------
-  // LOADING SKELETON
-  // ---------------------------------------------------------------------------
   if (loading) {
     return (
-      <section className="bg-[#FAFBF9] py-12 md:py-20 text-gray-800">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="animate-pulse overflow-hidden rounded-2xl md:rounded-[40px] bg-white border border-gray-100 shadow-sm">
+      <section className="bg-[#0C0D0E] py-14 text-white sm:py-20">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="animate-pulse overflow-hidden rounded-3xl border border-white/10 bg-[#14151B]">
             <div className="grid lg:grid-cols-2">
-              <div className="h-64 sm:h-80 w-full bg-gray-200 lg:h-auto" />
-              <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-14 space-y-4 md:space-y-6">
-                <div className="h-5 w-28 bg-gray-200 rounded-full" />
-                <div className="h-10 w-3/4 bg-gray-200 rounded-lg" />
-                <div className="h-16 w-full bg-gray-200 rounded-lg" />
-                <div className="h-12 w-40 bg-gray-200 rounded-xl" />
+              <div className="h-64 sm:h-80 w-full bg-white/5 lg:h-auto" />
+              <div className="flex flex-col justify-center p-6 sm:p-10 space-y-4">
+                <div className="h-5 w-28 rounded-full bg-white/10" />
+                <div className="h-8 w-3/4 rounded-lg bg-white/10" />
+                <div className="h-14 w-full rounded bg-white/5" />
+                <div className="h-10 w-36 rounded-xl bg-white/10" />
               </div>
             </div>
           </div>
@@ -77,19 +62,13 @@ const FestivalSection = () => {
 
   if (!festival) return null;
 
-  // ---------------------------------------------------------------------------
-  // MAIN RENDER
-  // ---------------------------------------------------------------------------
   return (
-    <section className="bg-[#FAFBF9] py-12 md:py-20 text-gray-800">
-      <div className="container mx-auto px-4 max-w-7xl">
-        
+    <section className="relative bg-[#0C0D0E] py-14 text-white sm:py-20">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Banner Card */}
-        <div className="overflow-hidden rounded-2xl md:rounded-[40px] bg-white border border-gray-200/80 shadow-sm transition-shadow hover:shadow-lg duration-300">
+        <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#131418]/90 backdrop-blur-xl shadow-xl transition-all duration-300 hover:border-[#E59819]/40">
           <div className="grid lg:grid-cols-2">
-            
-            {/* Image Side */}
-            <div className="relative h-64 sm:h-80 lg:h-auto overflow-hidden bg-emerald-50">
+            <div className="relative h-64 sm:h-80 lg:h-auto overflow-hidden bg-black/40">
               <img
                 src={festival.banner?.url || "/placeholder-festival.jpg"}
                 alt={festival.name}
@@ -99,73 +78,68 @@ const FestivalSection = () => {
                 }}
                 className="h-full w-full object-cover object-center"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#131418] via-transparent to-transparent lg:hidden" />
             </div>
 
-            {/* Content Side */}
-            <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-14">
-              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-100/80 px-3.5 py-1 md:px-4 md:py-1.5 text-[10px] md:text-xs font-semibold uppercase tracking-widest text-[#315C43] mb-3 md:mb-4">
-                <FiStar className="h-3 w-3 md:h-3.5 md:w-3.5" />
+            <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-12">
+              <div className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#E59819]/30 bg-[#E59819]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#E59819]">
+                <FiStar className="h-3 w-3 fill-[#E59819]" />
                 Current Festival
               </div>
 
-              <h2
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 leading-tight"
-                style={{ fontFamily: "Playfair Display, serif" }}
-              >
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
                 {festival.name}
               </h2>
 
-              <p className="mt-3 md:mt-5 text-sm sm:text-base leading-relaxed text-gray-600 max-w-md">
+              <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#9CA3AF] max-w-md">
                 {festival.description ||
                   "Celebrate this festival with our handcrafted eco-friendly products specially curated for you."}
               </p>
 
               <Link
                 to={`/festivals/${festival.slug}`}
-                className="group mt-6 md:mt-10 inline-flex w-full sm:w-fit justify-center sm:justify-start items-center gap-2 rounded-xl bg-[#315C43] px-6 sm:px-8 py-3.5 md:py-4 text-sm md:text-base font-semibold text-white shadow-xs transition-all duration-300 hover:bg-[#274835] hover:-translate-y-1"
+                className="mt-6 inline-flex w-full sm:w-fit items-center justify-center gap-2 rounded-xl bg-[#E59819] px-6 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg shadow-[#E59819]/25 transition hover:bg-[#F5A623] hover:shadow-[0_0_20px_rgba(229,152,25,0.4)]"
               >
-                Explore Collection
-                <FiArrowRight className="transition-transform group-hover:translate-x-1" />
+                <span>Explore Collection</span>
+                <FiArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
         </div>
 
         {/* Products Section */}
-        <div className="mt-16 md:mt-24">
-          <div className="mb-8 md:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="mt-14 sm:mt-18">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <p className="font-semibold text-[#315C43] mb-1 md:mb-2 uppercase tracking-wider text-xs md:text-sm">
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#E59819]">
                 Festival Collection
               </p>
-              <h2
-                className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900"
-                style={{ fontFamily: "Playfair Display, serif" }}
-              >
+              <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-white">
                 Featured Products
               </h2>
             </div>
 
             <Link
               to={`/festivals/${festival.slug}`}
-              className="inline-flex items-center gap-2 font-semibold text-[#315C43] transition-colors hover:text-[#274835] text-sm md:text-base"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E59819] hover:text-[#F5A623]"
             >
-              View All <FiArrowRight />
+              <span>View All</span>
+              <FiArrowRight size={13} />
             </Link>
           </div>
 
           {products.length > 0 ? (
             <ProductGrid products={products} />
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl md:rounded-3xl bg-white border border-gray-100 p-8 md:p-16 text-center shadow-sm">
-              <div className="mb-4 rounded-full bg-emerald-50 p-4 text-[#315C43]">
-                <FiPackage className="h-7 w-7 md:h-8 md:w-8" />
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#14151B] p-8 text-center">
+              <div className="mb-3 rounded-full bg-[#E59819]/15 p-3 text-[#E59819]">
+                <FiPackage className="h-6 w-6" />
               </div>
-              <h3 className="text-xl md:text-2xl font-bold text-gray-900" style={{ fontFamily: "Playfair Display, serif" }}>
+              <h3 className="font-display text-lg font-bold text-white">
                 Products Coming Soon
               </h3>
-              <p className="mt-2 md:mt-3 max-w-md text-sm md:text-base text-gray-500">
-                We're currently preparing our special {festival.name} collection. Check back shortly for exclusive handcrafted items!
+              <p className="mt-1 max-w-md text-xs text-[#9CA3AF]">
+                We're currently preparing our special {festival.name} collection. Check back shortly!
               </p>
             </div>
           )}

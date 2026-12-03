@@ -19,6 +19,7 @@ interface Product {
   _id: string;
   name: string;
   shortDescription: string;
+  youtubeVideoUrl?: string;
   price: number;
   discountPrice: number;
   stock: number;
@@ -48,6 +49,30 @@ interface Product {
   };
 }
 
+
+/** Convert supported YouTube URLs to a safe embed URL. */
+const getYouTubeEmbedUrl = (input?: string): string | null => {
+  if (!input?.trim()) return null;
+  try {
+    const url = new URL(input.trim());
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
+    let videoId = "";
+    if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+    else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+      if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+      else {
+        const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/);
+        if (match) videoId = match[1];
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(videoId)
+      ? `https://www.youtube-nocookie.com/embed/${videoId}`
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 interface Props {
   product: Product;
 }
@@ -58,6 +83,7 @@ const ProductInfo = ({ product }: Props) => {
   const [wishlistLoading, setWishlistLoading] = useState(false);
 
   const navigate = useNavigate();
+  const youtubeEmbedUrl = getYouTubeEmbedUrl(product.youtubeVideoUrl);
 
   /* ---------------------------------------------
      PRODUCT TYPE / AVAILABILITY
@@ -120,9 +146,9 @@ const ProductInfo = ({ product }: Props) => {
       toast("Please login to add items to your cart.", {
         icon: "🔒",
         style: {
-          background: "#294536",
+          background: "#E59819",
           color: "#fff",
-          border: "1px solid #294536",
+          border: "1px solid #E59819",
         },
       });
 
@@ -178,9 +204,9 @@ const ProductInfo = ({ product }: Props) => {
       toast("Please login to continue.", {
         icon: "🔒",
         style: {
-          background: "#294536",
+          background: "#E59819",
           color: "#fff",
-          border: "1px solid #294536",
+          border: "1px solid #E59819",
         },
       });
 
@@ -273,7 +299,7 @@ const ProductInfo = ({ product }: Props) => {
   };
 
   return (
-    <div className="space-y-6 text-[#294536]">
+    <div className="space-y-6 text-white">
 
       {/* =========================================
           BADGES
@@ -312,7 +338,7 @@ const ProductInfo = ({ product }: Props) => {
               gap-1.5
               border
               border-[#D8C98C]
-              bg-[#FFF6D9]
+              bg-[rgba(229,152,25,0.15)]
               px-3
               py-1.5
               text-[10px]
@@ -332,7 +358,7 @@ const ProductInfo = ({ product }: Props) => {
             className="
               border
               border-[#D8C98C]
-              bg-[#FFF1C9]
+              bg-[rgba(229,152,25,0.15)]
               px-3
               py-1.5
               text-[10px]
@@ -358,7 +384,7 @@ const ProductInfo = ({ product }: Props) => {
             font-bold
             leading-[1.15]
             tracking-tight
-            text-[#294536]
+            text-white
             sm:text-4xl
             lg:text-[42px]
           "
@@ -391,7 +417,7 @@ const ProductInfo = ({ product }: Props) => {
             gap-1.5
             border
             border-[#E1DDCB]
-            bg-[#FFFDF5]
+            bg-[#0C0D0E]
             px-3
             py-1.5
           "
@@ -472,13 +498,13 @@ const ProductInfo = ({ product }: Props) => {
           PRICE
       ========================================== */}
 
-      <div className="flex items-baseline gap-3 border-y border-[#E8E7DC] py-5">
+      <div className="flex items-baseline gap-3 border-y border-white/[0.08] py-5">
 
         <span
           className="
             text-3xl
             font-bold
-            text-[#294536]
+            text-white
             sm:text-4xl
           "
         >
@@ -523,6 +549,35 @@ const ProductInfo = ({ product }: Props) => {
         {product.shortDescription}
       </p>
 
+      {youtubeEmbedUrl && (
+        <section className="mt-6 overflow-hidden border border-white/10 bg-[#131418]/85 text-white">
+          <div className="border-b border-white/[0.08] bg-[#E59819]/15 text-[#E59819] px-4 py-4 sm:px-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E59819] text-black text-white">
+                <FiDownload className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-lg font-semibold text-white">Product Video</h2>
+                <p className="mt-1 text-xs text-[#9CA3AF]">Watch the product in action</p>
+              </div>
+            </div>
+          </div>
+          <div className="p-3 sm:p-4">
+            <div className="relative aspect-video w-full overflow-hidden bg-black">
+              <iframe
+                src={youtubeEmbedUrl}
+                title={`${product.name} product video`}
+                className="absolute inset-0 h-full w-full"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* =========================================
           NATURAL PRODUCT MESSAGE
       ========================================== */}
@@ -534,21 +589,21 @@ const ProductInfo = ({ product }: Props) => {
             items-start
             gap-3
             border
-            border-[#DCE4C7]
-            bg-[#F5F8EA]
+            border-white/10
+            bg-[#E59819]/15 text-[#E59819]
             p-4
           "
         >
           <FiSun className="mt-0.5 h-5 w-5 shrink-0 text-[#C6A548]" />
 
           <div>
-            <p className="text-sm font-semibold text-[#294536]">
-              Inspired by nature
+            <p className="text-sm font-semibold text-white">
+              Chef-grade precision
             </p>
 
-            <p className="mt-1 text-xs leading-5 text-[#737A70]">
-              Carefully selected and crafted with a focus
-              on natural wellness and everyday living.
+            <p className="mt-1 text-xs leading-5 text-[#9CA3AF]">
+              Carefully engineered with a focus
+              on smart cooking, durability, and healthy living.
             </p>
           </div>
         </div>
@@ -565,8 +620,8 @@ const ProductInfo = ({ product }: Props) => {
             items-start
             gap-3
             border
-            border-[#DCE4C7]
-            bg-[#F5F8EA]
+            border-white/10
+            bg-[#E59819]/15 text-[#E59819]
             p-4
           "
         >
@@ -576,7 +631,7 @@ const ProductInfo = ({ product }: Props) => {
               h-5
               w-5
               shrink-0
-              text-[#6C7E32]
+              text-[#E59819]
             "
           />
 
@@ -585,7 +640,7 @@ const ProductInfo = ({ product }: Props) => {
               className="
                 text-sm
                 font-semibold
-                text-[#294536]
+                text-white
               "
             >
               Digital Download
@@ -596,7 +651,7 @@ const ProductInfo = ({ product }: Props) => {
                 mt-1
                 text-xs
                 leading-5
-                text-[#737A70]
+                text-[#9CA3AF]
               "
             >
               No physical shipping is required.
@@ -638,7 +693,7 @@ const ProductInfo = ({ product }: Props) => {
             justify-between
             border
             border-[#DCDCCF]
-            bg-white
+            bg-[#131418]/85 text-white
           "
         >
           <button
@@ -653,7 +708,7 @@ const ProductInfo = ({ product }: Props) => {
               justify-center
               text-[#536A35]
               transition-colors
-              hover:bg-[#F1F5E5]
+              hover:bg-[rgba(255,255,255,0.06)]
               disabled:cursor-not-allowed
               disabled:opacity-40
             "
@@ -662,7 +717,7 @@ const ProductInfo = ({ product }: Props) => {
             <FiMinus className="h-4 w-4" />
           </button>
 
-          <span className="w-10 text-center text-sm font-semibold text-[#294536]">
+          <span className="w-10 text-center text-sm font-semibold text-white">
             {quantity}
           </span>
 
@@ -681,7 +736,7 @@ const ProductInfo = ({ product }: Props) => {
               justify-center
               text-[#536A35]
               transition-colors
-              hover:bg-[#F1F5E5]
+              hover:bg-[rgba(255,255,255,0.06)]
               disabled:cursor-not-allowed
               disabled:opacity-40
             "
@@ -704,8 +759,8 @@ const ProductInfo = ({ product }: Props) => {
             justify-center
             gap-2.5
             border
-            border-[#294536]
-            bg-[#294536]
+            border-[#E59819]
+            bg-[#E59819] text-black
             px-6
             text-sm
             font-semibold
@@ -715,7 +770,7 @@ const ProductInfo = ({ product }: Props) => {
             transition-all
             duration-300
             hover:border-[#6C7E32]
-            hover:bg-[#6C7E32]
+            hover:bg-[#E59819]
             disabled:cursor-not-allowed
             disabled:opacity-50
           "
@@ -747,7 +802,7 @@ const ProductInfo = ({ product }: Props) => {
           gap-2
           border
           border-[#C6A548]
-          bg-[#FFF3C9]
+          bg-[rgba(229,152,25,0.15)]
           px-6
           text-sm
           font-semibold
@@ -756,7 +811,7 @@ const ProductInfo = ({ product }: Props) => {
           text-[#66531A]
           transition-all
           duration-300
-          hover:bg-[#F8E7A9]
+          hover:bg-[#F5A623]
           disabled:cursor-not-allowed
           disabled:opacity-50
         "
@@ -770,7 +825,7 @@ const ProductInfo = ({ product }: Props) => {
           TRUST POINTS
       ========================================== */}
 
-      <div className="grid grid-cols-1 gap-2 border-y border-[#E8E7DC] py-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 border-y border-white/[0.08] py-4 sm:grid-cols-3">
 
         <div className="flex items-center gap-2 text-xs text-[#697265]">
           <FiCheck className="h-4 w-4 shrink-0 text-[#718B43]" />
@@ -795,7 +850,7 @@ const ProductInfo = ({ product }: Props) => {
       <div className="space-y-3 text-sm">
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
             Product Type
           </span>
 
@@ -805,7 +860,7 @@ const ProductInfo = ({ product }: Props) => {
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
             Category
           </span>
 
@@ -816,7 +871,7 @@ const ProductInfo = ({ product }: Props) => {
 
         {product.festival?.name && (
           <div className="flex items-center justify-between gap-4">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
               Festival
             </span>
 
@@ -827,7 +882,7 @@ const ProductInfo = ({ product }: Props) => {
         )}
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
             SKU
           </span>
 
@@ -839,7 +894,7 @@ const ProductInfo = ({ product }: Props) => {
         {isDigital &&
           product.digitalProduct?.fileType && (
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#858B7E]">
+              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
                 File Type
               </span>
 
@@ -870,7 +925,7 @@ const ProductInfo = ({ product }: Props) => {
             gap-2
             border
             border-[#DCDCCF]
-            bg-white
+            bg-[#131418]/85 text-white
             px-4
             text-xs
             font-semibold
@@ -880,7 +935,7 @@ const ProductInfo = ({ product }: Props) => {
             transition-all
             duration-200
             hover:border-[#BFCB9F]
-            hover:bg-[#F5F8EA]
+            hover:bg-[#E59819]/15 text-[#E59819]
             hover:text-[#536A35]
             disabled:cursor-not-allowed
             disabled:opacity-50
@@ -906,7 +961,7 @@ const ProductInfo = ({ product }: Props) => {
             gap-2
             border
             border-[#DCDCCF]
-            bg-white
+            bg-[#131418]/85 text-white
             px-4
             text-xs
             font-semibold
@@ -916,7 +971,7 @@ const ProductInfo = ({ product }: Props) => {
             transition-all
             duration-200
             hover:border-[#BFCB9F]
-            hover:bg-[#F5F8EA]
+            hover:bg-[#E59819]/15 text-[#E59819]
             hover:text-[#536A35]
           "
         >

@@ -48,7 +48,7 @@ const eventSchema = new mongoose.Schema(
 
     organizer: {
       type: String,
-      default: "Beyond Waste",
+      default: "Smart Kitchen",
     },
 
     sponsors: [

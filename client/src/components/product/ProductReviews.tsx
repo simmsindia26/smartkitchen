@@ -3,7 +3,6 @@ import {
   FiStar,
   FiMessageCircle,
   FiSun,
-  FiUser,
 } from "react-icons/fi";
 import api from "../../services/api";
 
@@ -57,7 +56,7 @@ const ProductReviews = ({ productId }: Props) => {
 
   if (loading) {
     return (
-      <section className="mt-14 border-t border-[#E4E2D5] pt-10 md:mt-16 md:pt-12">
+      <section className="mt-14 border-t border-white/10 pt-10 md:mt-16 md:pt-12">
         <div className="mx-auto max-w-5xl">
 
           {/* Header */}
@@ -68,7 +67,7 @@ const ProductReviews = ({ productId }: Props) => {
             </div>
 
             <h2
-              className="text-2xl font-bold text-[#294536] sm:text-3xl"
+              className="text-2xl font-bold text-white sm:text-3xl"
               style={{
                 fontFamily: "Playfair Display, serif",
               }}
@@ -85,7 +84,7 @@ const ProductReviews = ({ productId }: Props) => {
                 className="
                   animate-pulse
                   border-b
-                  border-[#E8E7DC]
+                  border-white/[0.08]
                   pb-6
                 "
               >
@@ -112,7 +111,7 @@ const ProductReviews = ({ productId }: Props) => {
   }
 
   return (
-    <section className="mt-14 border-t border-[#E4E2D5] pt-10 md:mt-16 md:pt-12">
+    <section className="mt-14 border-t border-white/10 pt-10 md:mt-16 md:pt-12">
       <div className="mx-auto max-w-5xl">
 
         {/* =========================================
@@ -128,7 +127,7 @@ const ProductReviews = ({ productId }: Props) => {
             </div>
 
             <h2
-              className="text-2xl font-bold text-[#294536] sm:text-3xl"
+              className="text-2xl font-bold text-white sm:text-3xl"
               style={{
                 fontFamily: "Playfair Display, serif",
               }}
@@ -150,8 +149,8 @@ const ProductReviews = ({ productId }: Props) => {
                 items-center
                 gap-2
                 border
-                border-[#DCE4C7]
-                bg-[#F5F8EA]
+                border-white/10
+                bg-[#E59819]/15 text-[#E59819]
                 px-3
                 py-2
                 text-xs
@@ -186,8 +185,8 @@ const ProductReviews = ({ productId }: Props) => {
           <div
             className="
               border
-              border-[#DCE4C7]
-              bg-[#F7F9ED]
+              border-white/10
+              bg-[#14151B]
               px-6
               py-10
               text-center
@@ -213,13 +212,13 @@ const ProductReviews = ({ productId }: Props) => {
                 mt-4
                 text-lg
                 font-semibold
-                text-[#294536]
+                text-white
               "
             >
               No Reviews Yet
             </h3>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#737A70]">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#9CA3AF]">
               Be the first to share your experience
               with this product.
             </p>
@@ -283,7 +282,7 @@ const ProductReviews = ({ productId }: Props) => {
                             shrink-0
                             rounded-full
                             border
-                            border-[#DCE4C7]
+                            border-white/10
                             object-cover
                           "
                         />
@@ -309,7 +308,7 @@ const ProductReviews = ({ productId }: Props) => {
 
                       {/* User Info */}
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-semibold text-[#294536] sm:text-base">
+                        <h3 className="truncate text-sm font-semibold text-white sm:text-base">
                           {fullName}
                         </h3>
 
@@ -331,7 +330,7 @@ const ProductReviews = ({ productId }: Props) => {
                         gap-0.5
                         border
                         border-[#E3D7A7]
-                        bg-[#FFF8DF]
+                        bg-[rgba(229,152,25,0.1)]
                         px-2.5
                         py-1.5
                       "

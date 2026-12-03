@@ -1,0 +1,10 @@
+import axios from "axios";
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "/api", withCredentials: true });
+export const checkShippingServiceability = (pickupPincode: string, deliveryPincode: string) => api.post("/shipping/serviceability", { pickupPincode, deliveryPincode });
+export const calculateShippingRates = (payload: { pickup_pincode:number; delivery_pincode:number; payment_type:"PREPAID"|"COD"; shipment_type:string; order_amount:number; type_of_package:string; rov_type:string; cod_amount?:string; weight:number; dimensions:Array<{no_of_box:string;length:string;width:string;height:string}> }) => api.post("/shipping/rates", payload);
+export const getAdminShipments = (page=1,limit=20) => api.get("/shipping/shipments",{params:{page,limit}});
+export const getShipmentTracking = (orderId:string) => api.get(`/shipping/shipments/${encodeURIComponent(orderId)}/tracking`);
+export const getShippingLabel = (orderId:string) => api.get(`/shipping/shipments/${encodeURIComponent(orderId)}/label`);
+export const assignShipment = (orderId:string,options:{courierId?:number;autoAssign?:boolean}) => api.post(`/shipping/shipments/${encodeURIComponent(orderId)}/assign`,options);
+export const scheduleShipmentPickup = (orderId:string) => api.post(`/shipping/shipments/${encodeURIComponent(orderId)}/pickup`);
+export const cancelShipment = (orderId:string) => api.post(`/shipping/shipments/${encodeURIComponent(orderId)}/cancel`);

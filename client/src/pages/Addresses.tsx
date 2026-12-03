@@ -220,28 +220,28 @@ const Addresses = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFDF5] text-[#294536]">
+    <div className="min-h-screen bg-[#0C0D0E] text-white">
       {/* Header */}
-      <section className="border-b border-[#E4E2D5] bg-[#F5F8EA]">
+      <section className="border-b border-white/10 bg-[#E59819]/15 text-[#E59819]">
         <div className="mx-auto max-w-7xl px-4 py-12 md:py-16">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-px w-8 bg-[#C6A548]" />
 
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6C7E32]">
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E59819]">
                   Delivery Details
                 </span>
               </div>
 
               <h1
-                className="text-4xl font-semibold text-[#294536] md:text-5xl"
+                className="text-4xl font-semibold text-white md:text-5xl"
                 style={{ fontFamily: "Playfair Display, serif" }}
               >
                 Saved Addresses
               </h1>
 
-              <p className="mt-3 max-w-xl text-sm leading-7 text-[#737A70]">
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#9CA3AF]">
                 Manage your delivery locations and keep your checkout simple
                 and convenient.
               </p>
@@ -250,7 +250,7 @@ const Addresses = () => {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={openCreate}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#294536] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E59819] text-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A]"
               >
                 <FiPlus className="h-4 w-4" />
                 Add Address
@@ -258,7 +258,7 @@ const Addresses = () => {
 
               <button
                 onClick={() => navigate("/checkout")}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C6A548] bg-[#C6A548] px-5 py-3 text-sm font-semibold text-[#294536] transition hover:bg-[#B5963D]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C6A548] bg-[#C6A548] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#B5963D]"
               >
                 Continue to Checkout
               </button>
@@ -270,26 +270,26 @@ const Addresses = () => {
       {/* Address Content */}
       <main className="mx-auto max-w-7xl px-4 py-12 md:py-16">
         {addresses.length === 0 ? (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-[#E4E2D5] bg-white px-6 py-16 text-center shadow-[0_12px_35px_rgba(41,69,54,0.04)]">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#13151A]/90 px-6 py-16 text-center shadow-2xl backdrop-blur-xl">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
               <FiMapPin className="h-7 w-7" />
             </div>
 
             <h2
-              className="mt-6 text-2xl font-semibold text-[#294536]"
+              className="mt-6 text-2xl font-semibold text-white"
               style={{ fontFamily: "Playfair Display, serif" }}
             >
               No Saved Addresses
             </h2>
 
-            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#737A70]">
+            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#9CA3AF]">
               Add your first delivery address so you can enjoy a smoother
               checkout experience.
             </p>
 
             <button
               onClick={openCreate}
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#294536] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A]"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#E59819] text-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A]"
             >
               <FiPlus className="h-4 w-4" />
               Add Your First Address
@@ -300,7 +300,7 @@ const Addresses = () => {
             <div className="mb-7 flex items-center justify-between">
               <div>
                 <h2
-                  className="text-2xl font-semibold text-[#294536]"
+                  className="text-2xl font-semibold text-white"
                   style={{ fontFamily: "Playfair Display, serif" }}
                 >
                   Your Addresses
@@ -312,7 +312,7 @@ const Addresses = () => {
                 </p>
               </div>
 
-              <div className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#F5F8EA] text-[#C6A548] sm:flex">
+              <div className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#C6A548] sm:flex">
                 <FiMapPin className="h-5 w-5" />
               </div>
             </div>
@@ -321,22 +321,22 @@ const Addresses = () => {
               {addresses.map((address) => (
                 <div
                   key={address._id}
-                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E4E2D5] bg-white p-6 shadow-[0_10px_30px_rgba(41,69,54,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#D7D8C8] hover:shadow-[0_16px_40px_rgba(41,69,54,0.07)]"
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#13151A]/90 p-6 shadow-xl backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-white/20"
                 >
                   {/* Top accent */}
-                  <div className="absolute left-0 right-0 top-0 h-1 bg-[#F5F8EA]">
+                  <div className="absolute left-0 right-0 top-0 h-1 bg-[#E59819]/15 text-[#E59819]">
                     <div
                       className={`h-full transition-all duration-300 ${
                         address.isDefault
                           ? "w-full bg-[#C6A548]"
-                          : "w-0 bg-[#6C7E32] group-hover:w-1/3"
+                          : "w-0 bg-[#E59819] text-black group-hover:w-1/3"
                       }`}
                     />
                   </div>
 
                   {/* Default badge */}
                   {address.isDefault && (
-                    <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#F5F8EA] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#6C7E32]">
+                    <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#E59819]/15 text-[#E59819] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#E59819]">
                       <FiStar className="h-3 w-3 fill-current" />
                       Default
                     </span>
@@ -345,13 +345,13 @@ const Addresses = () => {
                   <div>
                     {/* Address Type */}
                     <div className="mb-6 flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F8EA] text-[#6C7E32]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
                         {getAddressIcon(address.type)}
                       </div>
 
                       <div>
                         <h3
-                          className="text-xl font-semibold text-[#294536]"
+                          className="text-xl font-semibold text-white"
                           style={{ fontFamily: "Playfair Display, serif" }}
                         >
                           {address.type === "HOME"
@@ -361,7 +361,7 @@ const Addresses = () => {
                               : "Other"}
                         </h3>
 
-                        <p className="text-xs text-[#858B7E]">
+                        <p className="text-xs text-[#9CA3AF]">
                           Delivery address
                         </p>
                       </div>
@@ -369,14 +369,14 @@ const Addresses = () => {
 
                     {/* Address Details */}
                     <div className="space-y-1.5 text-sm">
-                      <p className="font-semibold text-[#294536]">
+                      <p className="font-semibold text-white">
                         {address.fullName}
                       </p>
 
-                      <p className="text-[#737A70]">{address.phone}</p>
+                      <p className="text-[#9CA3AF]">{address.phone}</p>
 
                       {address.email && (
-                        <p className="break-all text-[#737A70]">
+                        <p className="break-all text-[#9CA3AF]">
                           {address.email}
                         </p>
                       )}
@@ -389,7 +389,7 @@ const Addresses = () => {
                         )}
 
                         {address.landmark && (
-                          <p className="text-[#858B7E]">
+                          <p className="text-[#9CA3AF]">
                             Landmark: {address.landmark}
                           </p>
                         )}
@@ -406,11 +406,11 @@ const Addresses = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="mt-7 flex flex-wrap gap-2 border-t border-[#E8E7DC] pt-5">
+                  <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.08] pt-5">
                     {!address.isDefault && (
                       <button
                         onClick={() => makeDefault(address._id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E2D5] bg-[#FFFDF5] px-3 py-2 text-xs font-semibold text-[#5E665C] transition hover:border-[#C6A548] hover:bg-[#F5F8EA] hover:text-[#294536]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0C0D0E] px-3 py-2 text-xs font-semibold text-[#9CA3AF] transition hover:border-[#C6A548] hover:bg-[#E59819]/15 text-[#E59819] hover:text-white"
                       >
                         <FiStar className="h-3.5 w-3.5" />
                         Set Default
@@ -419,7 +419,7 @@ const Addresses = () => {
 
                     <button
                       onClick={() => openEdit(address)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E2D5] bg-[#FFFDF5] px-3 py-2 text-xs font-semibold text-[#5E665C] transition hover:border-[#6C7E32] hover:bg-[#F5F8EA] hover:text-[#294536]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0C0D0E] px-3 py-2 text-xs font-semibold text-[#9CA3AF] transition hover:border-[#6C7E32] hover:bg-[#E59819]/15 text-[#E59819] hover:text-white"
                     >
                       <FiEdit2 className="h-3.5 w-3.5" />
                       Edit
@@ -442,17 +442,17 @@ const Addresses = () => {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#294536]/50 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[#E4E2D5] bg-white shadow-2xl">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-[#13151A] text-white shadow-2xl">
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-[#E8E7DC] bg-[#F5F8EA] px-6 py-5 md:px-8">
+            <div className="flex items-start justify-between border-b border-white/[0.08] bg-white/[0.03] px-6 py-5 md:px-8">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6C7E32]">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E59819]">
                   Delivery Details
                 </span>
 
                 <h2
-                  className="mt-1 text-2xl font-semibold text-[#294536] md:text-3xl"
+                  className="mt-1 text-2xl font-semibold text-white md:text-3xl"
                   style={{ fontFamily: "Playfair Display, serif" }}
                 >
                   {editing ? "Edit Address" : "Add New Address"}
@@ -466,7 +466,7 @@ const Addresses = () => {
               <button
                 onClick={closeModal}
                 disabled={saving}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E2D5] bg-white text-[#737A70] transition hover:bg-[#294536] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white text-[#9CA3AF] transition hover:bg-[#E59819] text-black hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Close"
               >
                 <FiX className="h-4 w-4" />
@@ -478,7 +478,7 @@ const Addresses = () => {
               <div className="grid gap-5 md:grid-cols-2">
                 {/* Full Name */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Full Name
                   </label>
 
@@ -488,13 +488,13 @@ const Addresses = () => {
                     onChange={(e) =>
                       updateField("fullName", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Phone Number
                   </label>
 
@@ -502,13 +502,13 @@ const Addresses = () => {
                     placeholder="+91 98765 43210"
                     value={form.phone}
                     onChange={(e) => updateField("phone", e.target.value)}
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Email */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Email Address
                   </label>
 
@@ -517,13 +517,13 @@ const Addresses = () => {
                     placeholder="you@example.com"
                     value={form.email}
                     onChange={(e) => updateField("email", e.target.value)}
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Address Line 1 */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Address Line 1
                   </label>
 
@@ -534,13 +534,13 @@ const Addresses = () => {
                     onChange={(e) =>
                       updateField("addressLine1", e.target.value)
                     }
-                    className="w-full resize-none rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full resize-none rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Address Line 2 */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Address Line 2
                     <span className="ml-1 font-normal normal-case text-[#9A9F96]">
                       (Optional)
@@ -553,13 +553,13 @@ const Addresses = () => {
                     onChange={(e) =>
                       updateField("addressLine2", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Landmark */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Landmark
                     <span className="ml-1 font-normal normal-case text-[#9A9F96]">
                       (Optional)
@@ -572,13 +572,13 @@ const Addresses = () => {
                     onChange={(e) =>
                       updateField("landmark", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* City */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     City
                   </label>
 
@@ -586,13 +586,13 @@ const Addresses = () => {
                     placeholder="City"
                     value={form.city}
                     onChange={(e) => updateField("city", e.target.value)}
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* State */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     State
                   </label>
 
@@ -600,13 +600,13 @@ const Addresses = () => {
                     placeholder="State"
                     value={form.state}
                     onChange={(e) => updateField("state", e.target.value)}
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Country */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Country
                   </label>
 
@@ -616,13 +616,13 @@ const Addresses = () => {
                     onChange={(e) =>
                       updateField("country", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Pincode */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Pincode
                   </label>
 
@@ -632,13 +632,13 @@ const Addresses = () => {
                     onChange={(e) =>
                       updateField("pincode", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A1A69D] focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   />
                 </div>
 
                 {/* Address Type */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#5E665C]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Address Type
                   </label>
 
@@ -650,7 +650,7 @@ const Addresses = () => {
                         e.target.value as AddressForm["type"]
                       )
                     }
-                    className="w-full rounded-xl border border-[#E4E2D5] bg-[#FFFDF5] px-4 py-3 text-sm text-[#294536] outline-none transition focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
+                    className="w-full rounded-xl border border-white/10 bg-[#0C0D0E] px-4 py-3 text-sm text-white outline-none transition focus:border-[#6C7E32] focus:ring-2 focus:ring-[#DCE4C8]"
                   >
                     <option value="HOME">Home</option>
                     <option value="WORK">Work</option>
@@ -659,18 +659,18 @@ const Addresses = () => {
                 </div>
 
                 {/* Default */}
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E4E2D5] bg-[#F5F8EA] px-4 py-3.5">
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#E59819]/15 text-[#E59819] px-4 py-3.5">
                   <input
                     type="checkbox"
                     checked={form.isDefault}
                     onChange={(e) =>
                       updateField("isDefault", e.target.checked)
                     }
-                    className="h-4 w-4 accent-[#294536]"
+                    className="h-4 w-4 accent-[#E59819]"
                   />
 
                   <div>
-                    <p className="text-sm font-semibold text-[#294536]">
+                    <p className="text-sm font-semibold text-white">
                       Make Default Address
                     </p>
 
@@ -683,11 +683,11 @@ const Addresses = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="flex flex-col-reverse gap-3 border-t border-[#E8E7DC] bg-[#FFFDF5] px-6 py-5 sm:flex-row sm:justify-end md:px-8">
+            <div className="flex flex-col-reverse gap-3 border-t border-white/[0.08] bg-[#0C0D0E] px-6 py-5 sm:flex-row sm:justify-end md:px-8">
               <button
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-xl border border-[#E4E2D5] bg-white px-6 py-3 text-sm font-semibold text-[#5E665C] transition hover:bg-[#F5F8EA] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl border border-white/10 bg-white px-6 py-3 text-sm font-semibold text-[#9CA3AF] transition hover:bg-[#E59819]/15 text-[#E59819] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -695,7 +695,7 @@ const Addresses = () => {
               <button
                 onClick={saveAddress}
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#294536] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E59819] text-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1F372A] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
                   <>

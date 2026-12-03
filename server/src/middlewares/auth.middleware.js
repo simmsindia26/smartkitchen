@@ -15,19 +15,31 @@ export const protect = async (req, res, next) => {
     if (!token) {
       return res.status(401).json({
         success: false,
-        message: "Unauthorized",
+        message: "Unauthorized - Access token is required",
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_SECRET is not configured in environment variables");
+    }
+
+    const decoded = jwt.verify(token, secret);
 
     req.user = await User.findById(decoded.id).select("-password");
+
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "User account not found or has been deactivated",
+      });
+    }
 
     next();
   } catch (error) {
     return res.status(401).json({
       success: false,
-      message: "Invalid Token",
+      message: "Invalid or expired token",
     });
   }
 };

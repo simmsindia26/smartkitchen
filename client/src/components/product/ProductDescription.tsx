@@ -25,7 +25,7 @@ const ProductDescription = ({
   const [activeTab, setActiveTab] = useState("Description");
 
   return (
-    <section className="mt-14 border-t border-[#E4E2D5] pt-10 md:mt-16 md:pt-12">
+    <section className="mt-14 border-t border-white/10 pt-10 md:mt-16 md:pt-12">
       <div className="mx-auto max-w-5xl">
 
         {/* =========================================
@@ -39,7 +39,7 @@ const ProductDescription = ({
           </div>
 
           <h2
-            className="text-2xl font-bold text-[#294536] md:text-3xl"
+            className="text-2xl font-bold text-white md:text-3xl"
             style={{
               fontFamily: "Playfair Display, serif",
             }}
@@ -58,7 +58,7 @@ const ProductDescription = ({
         ========================================== */}
 
         <div className="mb-8 overflow-x-auto">
-          <div className="flex min-w-max border-b border-[#E4E2D5]">
+          <div className="flex min-w-max border-b border-white/10">
             {tabs.map((tab) => {
               const isActive = activeTab === tab;
 
@@ -84,7 +84,7 @@ const ProductDescription = ({
                     sm:text-sm
                     ${
                       isActive
-                        ? "text-[#294536]"
+                        ? "text-white"
                         : "text-[#8A8F82] hover:text-[#536A35]"
                     }
                   `}
@@ -113,7 +113,7 @@ const ProductDescription = ({
 
                   {/* Active underline */}
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 h-0.5 w-full bg-[#6C7E32]" />
+                    <span className="absolute bottom-0 left-0 h-0.5 w-full bg-[#E59819]" />
                   )}
                 </button>
               );
@@ -142,14 +142,14 @@ const ProductDescription = ({
                 text-[#5F685D]
 
                 prose-headings:font-semibold
-                prose-headings:text-[#294536]
+                prose-headings:text-white
 
                 prose-p:mb-4
                 prose-p:text-[#5F685D]
 
-                prose-strong:text-[#294536]
+                prose-strong:text-white
 
-                prose-a:text-[#6C7E32]
+                prose-a:text-[#E59819]
                 prose-a:no-underline
                 hover:prose-a:underline
 
@@ -171,15 +171,15 @@ const ProductDescription = ({
           ========================================== */}
 
           {activeTab === "Specifications" && (
-            <div className="max-w-3xl overflow-hidden border border-[#E4E2D5] bg-white">
+            <div className="max-w-3xl overflow-hidden border border-white/10 bg-[#131418]/85 text-white">
 
               {/* Product Type */}
-              <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                   Product Type
                 </span>
 
-                <span className="font-medium text-[#294536]">
+                <span className="font-medium text-white">
                   {productType === "DIGITAL"
                     ? "Digital Product"
                     : "Physical Product"}
@@ -189,42 +189,42 @@ const ProductDescription = ({
               {/* Physical Specifications */}
               {productType === "PHYSICAL" && (
                 <>
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                       Product Nature
                     </span>
 
-                    <span className="font-medium text-[#294536]">
-                      Natural & Ayurvedic
+                    <span className="font-medium text-white">
+                      Chef-Grade Cookware & Appliances
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
-                      Ingredients
+                      Materials
                     </span>
 
-                    <span className="font-medium text-[#294536]">
-                      Naturally Sourced
+                    <span className="font-medium text-white">
+                      Tri-Ply Stainless & Food-Grade Ceramic
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                       Quality
                     </span>
 
-                    <span className="font-medium text-[#294536]">
+                    <span className="font-medium text-white">
                       Carefully Crafted
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                       Sustainability
                     </span>
 
-                    <span className="font-medium text-[#294536]">
+                    <span className="font-medium text-white">
                       Eco Conscious
                     </span>
                   </div>
@@ -234,32 +234,32 @@ const ProductDescription = ({
               {/* Digital Specifications */}
               {productType === "DIGITAL" && (
                 <>
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                       Delivery
                     </span>
 
-                    <span className="font-medium text-[#294536]">
+                    <span className="font-medium text-white">
                       Digital Download
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                       Shipping
                     </span>
 
-                    <span className="font-medium text-[#294536]">
+                    <span className="font-medium text-white">
                       Not Required
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-2 border-b border-[#E8E7DC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7C806F]">
                       Availability
                     </span>
 
-                    <span className="font-medium text-[#294536]">
+                    <span className="font-medium text-white">
                       Instant Access
                     </span>
                   </div>
@@ -272,8 +272,8 @@ const ProductDescription = ({
                   Brand
                 </span>
 
-                <span className="font-semibold text-[#6C7E32]">
-                  WellDigit
+                <span className="font-semibold text-[#E59819]">
+                  Smart Kitchen
                 </span>
               </div>
             </div>
@@ -287,14 +287,14 @@ const ProductDescription = ({
             productType === "PHYSICAL" && (
               <div className="max-w-3xl">
 
-                <div className="mb-6 border border-[#E4E2D5] bg-[#F7F9ED] p-5 md:p-6">
+                <div className="mb-6 border border-white/10 bg-[#14151B] p-5 md:p-6">
                   <div className="flex items-start gap-4">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#E6EDD2] text-[#536A35]">
                       <FiTruck className="h-5 w-5" />
                     </div>
 
                     <div>
-                      <h3 className="font-semibold text-[#294536]">
+                      <h3 className="font-semibold text-white">
                         Simple & Reliable Delivery
                       </h3>
 
@@ -329,11 +329,11 @@ const ProductDescription = ({
                     </span>
 
                     <div>
-                      <h4 className="font-semibold text-[#294536]">
+                      <h4 className="font-semibold text-white">
                         Order Processing
                       </h4>
 
-                      <p className="mt-1 text-sm leading-6 text-[#737A70]">
+                      <p className="mt-1 text-sm leading-6 text-[#9CA3AF]">
                         Orders are generally processed within
                         1–2 business days.
                       </p>
@@ -351,7 +351,7 @@ const ProductDescription = ({
                         items-center
                         justify-center
                         rounded-full
-                        bg-[#FFF1C9]
+                        bg-[rgba(229,152,25,0.15)]
                         text-xs
                         font-bold
                         text-[#78621D]
@@ -361,11 +361,11 @@ const ProductDescription = ({
                     </span>
 
                     <div>
-                      <h4 className="font-semibold text-[#294536]">
+                      <h4 className="font-semibold text-white">
                         Delivery
                       </h4>
 
-                      <p className="mt-1 text-sm leading-6 text-[#737A70]">
+                      <p className="mt-1 text-sm leading-6 text-[#9CA3AF]">
                         Delivery generally takes 3–7 business
                         days depending on your location.
                       </p>
@@ -383,7 +383,7 @@ const ProductDescription = ({
                         items-center
                         justify-center
                         rounded-full
-                        bg-[#F4E8DD]
+                        bg-[#181920]
                         text-xs
                         font-bold
                         text-[#87674E]
@@ -393,11 +393,11 @@ const ProductDescription = ({
                     </span>
 
                     <div>
-                      <h4 className="font-semibold text-[#294536]">
+                      <h4 className="font-semibold text-white">
                         Tracking
                       </h4>
 
-                      <p className="mt-1 text-sm leading-6 text-[#737A70]">
+                      <p className="mt-1 text-sm leading-6 text-[#9CA3AF]">
                         Tracking details will be shared after
                         your order has been dispatched.
                       </p>
@@ -417,40 +417,40 @@ const ProductDescription = ({
 
                 <div className="grid gap-4 sm:grid-cols-3">
 
-                  <div className="border border-[#E4E2D5] bg-white p-5">
+                  <div className="border border-white/10 bg-[#131418]/85 text-white p-5">
                     <FiSun className="mb-3 h-5 w-5 text-[#C6A548]" />
 
-                    <h3 className="font-semibold text-[#294536]">
+                    <h3 className="font-semibold text-white">
                       Store Well
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-[#737A70]">
+                    <p className="mt-2 text-sm leading-6 text-[#9CA3AF]">
                       Keep the product in a cool, clean and
                       dry place.
                     </p>
                   </div>
 
-                  <div className="border border-[#E4E2D5] bg-white p-5">
+                  <div className="border border-white/10 bg-[#131418]/85 text-white p-5">
                     <FiHeart className="mb-3 h-5 w-5 text-[#8B8060]" />
 
-                    <h3 className="font-semibold text-[#294536]">
+                    <h3 className="font-semibold text-white">
                       Handle Gently
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-[#737A70]">
+                    <p className="mt-2 text-sm leading-6 text-[#9CA3AF]">
                       Handle and use the product carefully
                       to maintain its quality.
                     </p>
                   </div>
 
-                  <div className="border border-[#E4E2D5] bg-white p-5">
-                    <FiPackage className="mb-3 h-5 w-5 text-[#6C7E32]" />
+                  <div className="border border-white/10 bg-[#131418]/85 text-white p-5">
+                    <FiPackage className="mb-3 h-5 w-5 text-[#E59819]" />
 
-                    <h3 className="font-semibold text-[#294536]">
+                    <h3 className="font-semibold text-white">
                       Keep Protected
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-[#737A70]">
+                    <p className="mt-2 text-sm leading-6 text-[#9CA3AF]">
                       Keep packaging securely closed when
                       the product is not in use.
                     </p>
@@ -463,7 +463,7 @@ const ProductDescription = ({
                     mt-6
                     border-l-4
                     border-[#C6A548]
-                    bg-[#FFF9E8]
+                    bg-[rgba(229,152,25,0.1)]
                     px-5
                     py-4
                   "
@@ -488,7 +488,7 @@ const ProductDescription = ({
             productType === "DIGITAL" && (
               <div className="max-w-3xl">
 
-                <div className="border border-[#DCE4C7] bg-[#F5F8EA] p-6 md:p-8">
+                <div className="border border-white/10 bg-[#E59819]/15 text-[#E59819] p-6 md:p-8">
 
                   <div className="flex items-start gap-4">
 
@@ -509,7 +509,7 @@ const ProductDescription = ({
 
                     <div>
                       <h3
-                        className="text-xl font-bold text-[#294536]"
+                        className="text-xl font-bold text-white"
                         style={{
                           fontFamily:
                             "Playfair Display, serif",
@@ -526,7 +526,7 @@ const ProductDescription = ({
                     </div>
                   </div>
 
-                  <div className="mt-6 border-t border-[#DCE4C7] pt-5">
+                  <div className="mt-6 border-t border-white/10 pt-5">
                     <div className="flex items-center gap-2 text-sm font-medium text-[#536A35]">
                       <FiSun className="h-4 w-4 text-[#C6A548]" />
 

@@ -133,7 +133,7 @@ const ProfileDashboard = () => {
 
       <FiPackage
         size={38}
-        className="text-[#315C43]"
+        className="text-[#E59819]"
       />
 
       <h3 className="mt-6 text-4xl font-bold">
@@ -177,7 +177,7 @@ const ProfileDashboard = () => {
 
       <FiShoppingCart
         size={38}
-        className="text-[#315C43]"
+        className="text-[#E59819]"
       />
 
       <h3 className="mt-6 text-4xl font-bold">
@@ -228,7 +228,7 @@ const ProfileDashboard = () => {
 
       <Link
         to="/profile/orders"
-        className="font-semibold text-[#315C43]"
+        className="font-semibold text-[#E59819]"
       >
         View All
       </Link>
@@ -291,7 +291,7 @@ const ProfileDashboard = () => {
                   Amount
                 </p>
 
-                <h3 className="font-semibold text-[#315C43]">
+                <h3 className="font-semibold text-[#E59819]">
 
                   ₹{order.total}
 
@@ -315,7 +315,7 @@ const ProfileDashboard = () => {
 
               <Link
                 to={`/profile/orders/${order._id}`}
-                className="rounded-xl bg-[#315C43] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#264937]"
+                className="rounded-xl bg-[#0E0F13] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#264937]"
               >
                 View
               </Link>

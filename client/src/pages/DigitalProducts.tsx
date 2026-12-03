@@ -8,7 +8,6 @@ import {
   FiVideo,
   FiMusic,
   FiArchive,
-  FiBookOpen,
 } from "react-icons/fi";
 import api from "../services/api";
 
@@ -234,7 +233,7 @@ const DigitalProducts = () => {
                 />
 
                 <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.25em] text-[hsl(var(--paper))]/70">
-                  Beyond Waste
+                  Smart Kitchen
                 </p>
 
                 <h2

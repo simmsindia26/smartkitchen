@@ -286,13 +286,13 @@ const downloadProduct = async (
                         {fileType}
                       </span>
 
-                      <span className="bg-green-50 px-2.5 py-1 font-mono text-[9px] font-bold uppercase text-[#315C43]">
+                      <span className="bg-green-50 px-2.5 py-1 font-mono text-[9px] font-bold uppercase text-[#E59819]">
                         Digital
                       </span>
 
                       {product.orderStatus ===
                         "DELIVERED" && (
-                        <span className="bg-green-50 px-2.5 py-1 font-mono text-[9px] font-bold uppercase text-[#315C43]">
+                        <span className="bg-green-50 px-2.5 py-1 font-mono text-[9px] font-bold uppercase text-[#E59819]">
                           Available
                         </span>
                       )}

@@ -1,0 +1,15 @@
+import shipmozo from "../config/shipmozo.js";
+export const checkApi = async () => (await shipmozo.get("/info")).data;
+export const checkServiceability = async (pickupPincode, deliveryPincode) => (await shipmozo.post("/pincode-serviceability", { pickup_pincode: Number(pickupPincode), delivery_pincode: Number(deliveryPincode) })).data;
+export const calculateRates = async (payload) => (await shipmozo.post("/rate-calculator", payload)).data;
+export const pushOrder = async (payload) => (await shipmozo.post("/push-order", payload)).data;
+export const assignCourier = async (orderId, courierId) => (await shipmozo.post("/assign-courier", { order_id: orderId, courier_id: Number(courierId) })).data;
+export const autoAssignOrder = async (orderId) => (await shipmozo.post("/auto-assign-order", { order_id: orderId })).data;
+export const schedulePickup = async (orderId) => (await shipmozo.post("/schedule-pickup", { order_id: orderId })).data;
+export const getOrderDetail = async (orderId) => (await shipmozo.get(`/get-order-detail/${encodeURIComponent(orderId)}`)).data;
+export const trackOrder = async (awbNumber) => (await shipmozo.get("/track-order", { params: { awb_number: awbNumber } })).data;
+export const getOrderLabel = async (awbNumber) => (await shipmozo.get(`/get-order-label/${encodeURIComponent(awbNumber)}`)).data;
+export const cancelOrder = async (orderId, awbNumber) => (await shipmozo.post("/cancel-order", { order_id: orderId, awb_number: awbNumber })).data;
+export const getWarehouses = async () => (await shipmozo.get("/get-warehouses")).data;
+export const getReturnReasons = async () => (await shipmozo.get("/get-return-reason")).data;
+export const pushReturnOrder = async (payload) => (await shipmozo.post("/push-return-order", payload)).data;

@@ -47,11 +47,11 @@ const Product = () => {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#FFFDF5]">
+      <main className="min-h-screen bg-[#0C0D0E]">
         <div className="container mx-auto px-4 pb-20 pt-28 md:pt-36">
           <div className="mx-auto max-w-md text-center">
             {/* Icon */}
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
               <FiSun
                 size={28}
                 className="animate-pulse"
@@ -59,17 +59,17 @@ const Product = () => {
             </div>
 
             {/* Loading Text */}
-            <h1 className="mt-6 font-display text-2xl font-bold text-[#294536]">
+            <h1 className="mt-6 font-display text-2xl font-bold text-white">
               Preparing Your Product
             </h1>
 
-            <p className="mt-2 text-sm text-[#737A70]">
+            <p className="mt-2 text-sm text-[#9CA3AF]">
               Please wait while we gather the product details for you.
             </p>
 
             {/* Loading Indicator */}
             <div className="mx-auto mt-6 h-1.5 w-40 overflow-hidden rounded-full bg-[#E8E7DC]">
-              <div className="h-full w-1/2 animate-pulse rounded-full bg-[#6C7E32]" />
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-[#E59819]" />
             </div>
           </div>
         </div>
@@ -83,19 +83,19 @@ const Product = () => {
 
   if (!product) {
     return (
-      <main className="min-h-screen bg-[#FFFDF5]">
+      <main className="min-h-screen bg-[#0C0D0E]">
         <div className="container mx-auto px-4 pb-20 pt-28 md:pt-36">
-          <div className="mx-auto max-w-lg rounded-2xl border border-[#E4E2D5] bg-white px-6 py-12 text-center">
+          <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#131418]/85 text-white px-6 py-12 text-center">
             {/* Icon */}
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF3C9] text-[#C6A548]">
               <FiAlertCircle size={28} />
             </div>
 
-            <h1 className="mt-6 font-display text-2xl font-bold text-[#294536]">
+            <h1 className="mt-6 font-display text-2xl font-bold text-white">
               Product Not Found
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-[#737A70]">
+            <p className="mt-3 text-sm leading-6 text-[#9CA3AF]">
               We couldn't find the product you're looking for. It may have
               been removed, moved, or is currently unavailable.
             </p>
@@ -121,7 +121,7 @@ const Product = () => {
   -------------------------------- */
 
   return (
-    <main className="min-h-screen bg-[#FFFDF5]">
+    <main className="min-h-screen bg-[#0C0D0E]">
       <section className="container mx-auto px-4 pb-16 pt-24 md:pb-20 md:pt-32">
 
         {/* =========================================

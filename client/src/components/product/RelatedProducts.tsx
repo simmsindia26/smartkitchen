@@ -43,20 +43,20 @@ const RelatedProducts = ({ category }: Props) => {
 
   if (loading) {
     return (
-      <section className="mt-20 border-t border-[#E4E2D5] pt-12">
+      <section className="mt-20 border-t border-white/10 pt-12">
         {/* Header */}
         <div className="mb-8">
           <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
               <FiSun size={15} />
             </div>
 
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6C7E32]">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E59819]">
               Curated For You
             </span>
           </div>
 
-          <h2 className="font-display text-3xl font-bold text-[#294536] sm:text-4xl">
+          <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
             Related Products
           </h2>
 
@@ -68,18 +68,18 @@ const RelatedProducts = ({ category }: Props) => {
           {[1, 2, 3, 4].map((item) => (
             <div
               key={item}
-              className="overflow-hidden rounded-xl border border-[#E4E2D5] bg-white"
+              className="overflow-hidden rounded-xl border border-white/10 bg-[#131418]/85 text-white"
             >
-              <div className="aspect-square animate-pulse bg-[#F3F5E8]" />
+              <div className="aspect-square animate-pulse bg-[#14151B]" />
 
               <div className="space-y-3 p-4">
                 <div className="h-3 w-20 animate-pulse rounded bg-[#E8EAD9]" />
 
                 <div className="h-5 w-4/5 animate-pulse rounded bg-[#E8EAD9]" />
 
-                <div className="h-4 w-2/5 animate-pulse rounded bg-[#F0F1E8]" />
+                <div className="h-4 w-2/5 animate-pulse rounded bg-[#14151B]" />
 
-                <div className="h-10 w-full animate-pulse rounded-lg bg-[#F0F1E8]" />
+                <div className="h-10 w-full animate-pulse rounded-lg bg-[#14151B]" />
               </div>
             </div>
           ))}
@@ -97,34 +97,34 @@ const RelatedProducts = ({ category }: Props) => {
   /* ---------------- Main Section ---------------- */
 
   return (
-    <section className="mt-20 border-t border-[#E4E2D5] pt-12">
+    <section className="mt-20 border-t border-white/10 pt-12">
       {/* Header */}
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
               <FiSun size={15} />
             </div>
 
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6C7E32]">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E59819]">
               You May Also Like
             </span>
           </div>
 
-          <h2 className="font-display text-3xl font-bold text-[#294536] sm:text-4xl">
+          <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
             Related Products
           </h2>
 
           <div className="mt-3 h-1 w-16 rounded-full bg-[#C6A548]" />
 
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[#737A70]">
+          <p className="mt-4 max-w-xl text-sm leading-6 text-[#9CA3AF]">
             Discover more natural and thoughtfully selected products from
             this collection.
           </p>
         </div>
 
         {/* Product Count */}
-        <div className="flex items-center gap-2 self-start rounded-full border border-[#E4E2D5] bg-[#FAFBF6] px-4 py-2 sm:self-auto">
+        <div className="flex items-center gap-2 self-start rounded-full border border-white/10 bg-[#14151B] px-4 py-2 sm:self-auto">
           <FiSun size={14} className="text-[#C6A548]" />
 
           <span className="text-xs font-medium text-[#6F756A]">
@@ -141,7 +141,7 @@ const RelatedProducts = ({ category }: Props) => {
       <div className="mt-10 flex items-center justify-center gap-3">
         <span className="h-px w-12 bg-[#E4E2D5]" />
 
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
           <FiSun size={13} />
         </span>
 

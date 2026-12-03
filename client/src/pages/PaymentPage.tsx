@@ -17,6 +17,12 @@ interface Order {
   total: number;
   subtotal: number;
   shippingCharge: number;
+  discountAmount?: number;
+  coupon?: {
+    code?: string;
+    title?: string;
+    discountAmount?: number;
+  };
   paymentMethod: string;
   status: string;
 
@@ -59,7 +65,7 @@ const PaymentPage = () => {
 
   const UPI_ID = "yourupi@bank";
 
-  const UPI_NAME = "Beyond Waste";
+  const UPI_NAME = "Smart Kitchen";
 
   /*
    * ==========================================================
@@ -737,6 +743,17 @@ const PaymentPage = () => {
                     )}
                   </span>
                 </div>
+
+                {Number(order.discountAmount || order.coupon?.discountAmount || 0) > 0 && (
+                  <div className="flex justify-between text-green-700">
+                    <span>
+                      Coupon discount{order.coupon?.code ? ` (${order.coupon.code})` : ""}
+                    </span>
+                    <span className="font-semibold">
+                      −₹{Number(order.discountAmount || order.coupon?.discountAmount || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex justify-between">
                   <span className="text-[hsl(var(--ink))/0.6]">

@@ -64,12 +64,6 @@ const SERVICE_STATUSES = [
   "CANCELLED",
 ];
 
-const PAYMENT_STATUSES = [
-  "PENDING",
-  "SUBMITTED",
-  "PAID",
-  "REJECTED",
-];
 
 const ServiceBookings = () => {
   const [bookings, setBookings] =

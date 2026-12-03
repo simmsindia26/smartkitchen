@@ -31,9 +31,22 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: function () {
+        return this.authProvider === "LOCAL";
+      },
       minlength: 6,
       select: false,
+    },
+
+    googleId: {
+      type: String,
+      default: "",
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["LOCAL", "GOOGLE"],
+      default: "LOCAL",
     },
 
     avatar: {
@@ -57,13 +70,13 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return ;
+  if (!this.password || !this.isModified("password")) return;
 
   this.password = await bcrypt.hash(this.password, 10);
-
 });
 
 userSchema.methods.comparePassword = async function (password) {
+  if (!this.password) return false;
   return await bcrypt.compare(password, this.password);
 };
 

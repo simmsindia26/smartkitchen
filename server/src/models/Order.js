@@ -40,6 +40,12 @@ const orderItemSchema = new mongoose.Schema(
       min: 0,
     },
 
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     /* ---------------------------------------------------------------------- */
     /* PRODUCT PAYMENT OPTION                                                 */
     /* ---------------------------------------------------------------------- */
@@ -58,11 +64,7 @@ const orderItemSchema = new mongoose.Schema(
 
     paymentOption: {
       type: String,
-      enum: [
-        "PREPAID",
-        "COD",
-        "ADVANCE_25_COD",
-      ],
+      enum: ["PREPAID", "COD", "ADVANCE_25_COD"],
       required: true,
       default: "PREPAID",
     },
@@ -98,28 +100,16 @@ const orderSchema = new mongoose.Schema(
 
       validate: {
         validator: function (items) {
-          return (
-            items &&
-            items.length > 0
-          );
+          return items && items.length > 0;
         },
 
-        message:
-          "Order must contain at least one item",
+        message: "Order must contain at least one item",
       },
     },
 
     /* ====================================================================== */
     /* SHIPPING ADDRESS                                                       */
     /* ====================================================================== */
-
-    /*
-     * Physical order:
-     *   shippingAddress = address object
-     *
-     * Digital-only order:
-     *   shippingAddress = null / empty object
-     */
 
     shippingAddress: {
       name: {
@@ -169,14 +159,7 @@ const orderSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-
-      enum: [
-        "COD",
-        "MANUAL",
-        "WHATSAPP",
-        "UPI",
-      ],
-
+      enum: ["COD", "MANUAL", "WHATSAPP", "UPI"],
       default: "COD",
     },
 
@@ -185,34 +168,10 @@ const orderSchema = new mongoose.Schema(
     /* ====================================================================== */
 
     payment: {
-      /* -------------------------------------------------------------------- */
-      /* PAYMENT STATUS                                                       */
-      /* -------------------------------------------------------------------- */
-
-      /*
-       * PENDING
-       *   Online payment has not been completed.
-       *
-       * PAYMENT_SUBMITTED
-       *   Customer submitted UTR/reference.
-       *
-       * PARTIALLY_PAID
-       *   Online advance has been paid,
-       *   but COD amount remains.
-       *
-       * PAID
-       *   Complete order amount has been paid.
-       *
-       * FAILED
-       *   Payment could not be verified.
-       *
-       * REFUNDED
-       *   Payment was refunded.
-       */
+      /* PAYMENT STATUS */
 
       status: {
         type: String,
-
         enum: [
           "PENDING",
           "PAYMENT_SUBMITTED",
@@ -221,25 +180,10 @@ const orderSchema = new mongoose.Schema(
           "FAILED",
           "REFUNDED",
         ],
-
         default: "PENDING",
       },
 
-      /* -------------------------------------------------------------------- */
-      /* ONLINE PAYMENT AMOUNT                                                */
-      /* -------------------------------------------------------------------- */
-
-      /*
-       * Amount that needs to be collected online.
-       *
-       * Example:
-       *
-       * PREPAID ₹2000
-       * COD ₹4000
-       * ADVANCE_25_COD ₹4000
-       *
-       * amount = ₹3000
-       */
+      /* ONLINE PAYMENT AMOUNT */
 
       amount: {
         type: Number,
@@ -247,13 +191,7 @@ const orderSchema = new mongoose.Schema(
         min: 0,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* TOTAL ORDER AMOUNT                                                   */
-      /* -------------------------------------------------------------------- */
-
-      /*
-       * Complete order value including shipping.
-       */
+      /* TOTAL ORDER AMOUNT */
 
       totalAmount: {
         type: Number,
@@ -261,22 +199,7 @@ const orderSchema = new mongoose.Schema(
         min: 0,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* ONLINE ADVANCE REQUIRED                                              */
-      /* -------------------------------------------------------------------- */
-
-      /*
-       * Amount required before processing the order.
-       *
-       * PREPAID:
-       *   100%
-       *
-       * COD:
-       *   0%
-       *
-       * ADVANCE_25_COD:
-       *   25%
-       */
+      /* ONLINE ADVANCE REQUIRED */
 
       advanceRequired: {
         type: Number,
@@ -284,9 +207,7 @@ const orderSchema = new mongoose.Schema(
         min: 0,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* AMOUNT ALREADY PAID                                                  */
-      /* -------------------------------------------------------------------- */
+      /* AMOUNT ALREADY PAID */
 
       paidAmount: {
         type: Number,
@@ -294,22 +215,7 @@ const orderSchema = new mongoose.Schema(
         min: 0,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* REMAINING AMOUNT                                                     */
-      /* -------------------------------------------------------------------- */
-
-      /*
-       * Amount still payable.
-       *
-       * For COD:
-       *   complete order total
-       *
-       * For 25% advance:
-       *   remaining 75%
-       *
-       * After full payment:
-       *   0
-       */
+      /* REMAINING AMOUNT */
 
       dueAmount: {
         type: Number,
@@ -317,14 +223,7 @@ const orderSchema = new mongoose.Schema(
         min: 0,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* UNIQUE PAYMENT CODE                                                  */
-      /* -------------------------------------------------------------------- */
-
-      /*
-       * Example:
-       * BW-8F4K2P9M
-       */
+      /* UNIQUE PAYMENT CODE */
 
       paymentCode: {
         type: String,
@@ -334,9 +233,7 @@ const orderSchema = new mongoose.Schema(
         trim: true,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* UTR / TRANSACTION ID                                                 */
-      /* -------------------------------------------------------------------- */
+      /* UTR / TRANSACTION ID */
 
       utr: {
         type: String,
@@ -345,27 +242,21 @@ const orderSchema = new mongoose.Schema(
         index: true,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* PAYMENT SUBMITTED DATE                                               */
-      /* -------------------------------------------------------------------- */
+      /* PAYMENT SUBMITTED DATE */
 
       submittedAt: {
         type: Date,
         default: null,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* PAYMENT PAID DATE                                                    */
-      /* -------------------------------------------------------------------- */
+      /* PAYMENT PAID DATE */
 
       paidAt: {
         type: Date,
         default: null,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* VERIFIED BY                                                          */
-      /* -------------------------------------------------------------------- */
+      /* VERIFIED BY */
 
       verifiedBy: {
         type: mongoose.Schema.Types.ObjectId,
@@ -373,18 +264,14 @@ const orderSchema = new mongoose.Schema(
         default: null,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* VERIFIED DATE                                                        */
-      /* -------------------------------------------------------------------- */
+      /* VERIFIED DATE */
 
       verifiedAt: {
         type: Date,
         default: null,
       },
 
-      /* -------------------------------------------------------------------- */
-      /* PAYMENT NOTE                                                         */
-      /* -------------------------------------------------------------------- */
+      /* PAYMENT NOTE */
 
       note: {
         type: String,
@@ -394,12 +281,132 @@ const orderSchema = new mongoose.Schema(
     },
 
     /* ====================================================================== */
+    /* DELHIVERY SHIPMENT                                                     */
+    /* ====================================================================== */
+
+    delhivery: {
+      /* PICKUP LOCATION */
+
+      pickupLocation: {
+        type: String,
+        default: "",
+      },
+
+      /* AWB / WAYBILL NUMBER */
+
+      waybill: {
+        type: String,
+        default: "",
+        index: true,
+      },
+
+      /* SHIPMENT ID */
+
+      shipmentId: {
+        type: String,
+        default: "",
+      },
+
+      /* CURRENT DELHIVERY STATUS */
+
+      status: {
+        type: String,
+        default: "",
+      },
+
+      /* STATUS TYPE */
+
+      statusType: {
+        type: String,
+        default: "",
+      },
+
+      /* SHIPMENT TIMESTAMPS */
+
+      manifestedAt: {
+        type: Date,
+        default: null,
+      },
+
+      lastTrackedAt: {
+        type: Date,
+        default: null,
+      },
+
+      cancelledAt: {
+        type: Date,
+        default: null,
+      },
+
+      deliveredAt: {
+        type: Date,
+        default: null,
+      },
+
+      /* SHIPMENT DIMENSIONS */
+
+      weight: {
+        type: Number,
+        default: 0,
+      },
+
+      length: {
+        type: Number,
+        default: 0,
+      },
+
+      breadth: {
+        type: Number,
+        default: 0,
+      },
+
+      height: {
+        type: Number,
+        default: 0,
+      },
+
+      /* TRACKING HISTORY / SCANS */
+
+      trackingHistory: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: [],
+      },
+
+      /* LAST RAW TRACKING RESPONSE */
+
+      lastTrackingResponse: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+
+      /* RAW MANIFEST RESPONSE */
+
+      manifestResponse: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+
+      /* RAW CANCELLATION RESPONSE */
+
+      cancellationResponse: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+
+      /* DELHIVERY API LOGS */
+
+      apiLogs: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: [],
+      },
+    },
+
+    /* ====================================================================== */
     /* ORDER STATUS                                                           */
     /* ====================================================================== */
 
     status: {
       type: String,
-
       enum: [
         "PENDING",
         "CONFIRMED",
@@ -409,7 +416,6 @@ const orderSchema = new mongoose.Schema(
         "DELIVERED",
         "CANCELLED",
       ],
-
       default: "PENDING",
     },
 
@@ -421,6 +427,56 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    coupon: {
+      coupon: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Coupon",
+        default: null,
+      },
+
+      code: {
+        type: String,
+        default: "",
+        trim: true,
+        uppercase: true,
+      },
+
+      title: {
+        type: String,
+        default: "",
+      },
+
+      category: {
+        type: String,
+        enum: ["DISCOUNT", "OFFER", ""],
+        default: "",
+      },
+
+      discountType: {
+        type: String,
+        enum: ["PERCENTAGE", "FIXED", ""],
+        default: "",
+      },
+
+      value: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
+
+      discountAmount: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
     },
 
     shippingCharge: {
@@ -455,7 +511,4 @@ const orderSchema = new mongoose.Schema(
 /* EXPORT                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export default mongoose.model(
-  "Order",
-  orderSchema
-);
+export default mongoose.model("Order", orderSchema);

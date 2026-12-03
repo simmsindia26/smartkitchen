@@ -1,30 +1,18 @@
 import type { ReactNode } from "react";
 
-interface Props{
-
-    children:ReactNode
-
+interface Props {
+  children: ReactNode;
+  className?: string;
 }
 
-const Card=({children}:Props)=>{
-
-    return(
-
-        <div
-        className="
-        bg-white
-        rounded-3xl
-        shadow-md
-        p-6
-        "
-        >
-
-            {children}
-
-        </div>
-
-    )
-
-}
+const Card = ({ children, className = "" }: Props) => {
+  return (
+    <div
+      className={`rounded-3xl border border-white/[0.08] bg-[#131418]/80 p-6 shadow-2xl backdrop-blur-xl ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 export default Card;

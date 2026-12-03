@@ -23,6 +23,7 @@ const Dashboard = () => {
     { title: "Manage Events", path: "/events", icon: CalendarDays, color: "bg-cyan-500" },
     { title: "Manage Blogs", path: "/blogs", icon: Newspaper, color: "bg-indigo-500" },
         { title: "Manage User", path: "/customers", icon: Shapes, color: "bg-pink-500" },
+        { title: "Manage Services", path: "/admin/service-bookings", icon: Shapes, color: "bg-pink-500" },
 
   ];
 

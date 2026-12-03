@@ -32,8 +32,8 @@ const ProductGallery = ({ images }: Props) => {
           items-center
           justify-center
           border
-          border-[#E4E2D5]
-          bg-[#F5F8EA]
+          border-white/10
+          bg-[#E59819]/15 text-[#E59819]
           p-8
         "
       >
@@ -104,7 +104,7 @@ const ProductGallery = ({ images }: Props) => {
                 shrink-0
                 overflow-hidden
                 border
-                bg-white
+                bg-[#131418]/85 text-white
                 transition-all
                 duration-200
                 sm:w-20
@@ -112,7 +112,7 @@ const ProductGallery = ({ images }: Props) => {
                 ${
                   isSelected
                     ? "border-[#718B43] ring-2 ring-[#DCE4C7]"
-                    : "border-[#E4E2D5] opacity-70 hover:border-[#BFCB9F] hover:opacity-100"
+                    : "border-white/10 opacity-70 hover:border-[#BFCB9F] hover:opacity-100"
                 }
               `}
             >
@@ -175,8 +175,8 @@ const ProductGallery = ({ images }: Props) => {
           justify-center
           overflow-hidden
           border
-          border-[#E4E2D5]
-          bg-[#F5F6ED]
+          border-white/10
+          bg-[#14151B]
           sm:min-h-[450px]
           md:order-2
           md:min-h-[500px]
@@ -208,7 +208,7 @@ const ProductGallery = ({ images }: Props) => {
             h-48
             w-48
             rounded-full
-            bg-[#FFF0C8]
+            bg-[rgba(229,152,25,0.15)]
             opacity-50
             blur-3xl
           "
@@ -256,14 +256,14 @@ const ProductGallery = ({ images }: Props) => {
               justify-center
               border
               border-[#D9DDCC]
-              bg-white/90
+              bg-[#14151B]/90
               text-[#536A35]
               shadow-sm
               backdrop-blur-sm
               transition-all
               duration-200
               hover:border-[#AEBE87]
-              hover:bg-[#F5F8EA]
+              hover:bg-[#E59819]/15 text-[#E59819]
               sm:left-4
             "
           >
@@ -293,14 +293,14 @@ const ProductGallery = ({ images }: Props) => {
               justify-center
               border
               border-[#D9DDCC]
-              bg-white/90
+              bg-[#14151B]/90
               text-[#536A35]
               shadow-sm
               backdrop-blur-sm
               transition-all
               duration-200
               hover:border-[#AEBE87]
-              hover:bg-[#F5F8EA]
+              hover:bg-[#E59819]/15 text-[#E59819]
               sm:right-4
             "
           >
@@ -324,7 +324,7 @@ const ProductGallery = ({ images }: Props) => {
               gap-1.5
               border
               border-[#D9DDCC]
-              bg-white/90
+              bg-[#14151B]/90
               px-3
               py-1.5
               text-xs
@@ -359,7 +359,7 @@ const ProductGallery = ({ images }: Props) => {
             gap-1.5
             border
             border-white/70
-            bg-white/85
+            bg-[#131418]/85 text-white/85
             px-3
             py-1.5
             text-[10px]
@@ -393,7 +393,7 @@ const ProductGallery = ({ images }: Props) => {
             justify-center
             border
             border-[#D9DDCC]
-            bg-white/90
+            bg-[#14151B]/90
             text-[#536A35]
             shadow-sm
             backdrop-blur-sm

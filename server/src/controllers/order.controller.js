@@ -4,6 +4,7 @@ import crypto from "crypto";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import Coupon from "../models/Coupon.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import Address from "../models/Address.js";
@@ -69,98 +70,75 @@ const generateUniquePaymentCode = async () => {
 /* CALCULATE PAYMENT BREAKDOWN                                                */
 /* -------------------------------------------------------------------------- */
 
-const calculatePaymentBreakdown = (
-  items,
-  shippingCharge
-) => {
+const calculatePaymentBreakdown = (items, shippingCharge) => {
   let onlineAmount = 0;
 
   for (const item of items) {
-    const option =
-      normalizePaymentOption(
-        item.paymentOption
-      );
-
-    const itemSubtotal =
-      Number(item.subtotal) || 0;
-
-    if (option === "PREPAID") {
-      onlineAmount += itemSubtotal;
-    }
-
-    if (
-      option === "ADVANCE_25_COD"
-    ) {
-      onlineAmount +=
-        itemSubtotal * 0.25;
-    }
-
-    /*
-     * COD products contribute nothing
-     * to the online amount.
-     */
-  }
-
-  /*
-   * If everything is prepaid, shipping is
-   * also paid online.
-   *
-   * If the cart contains COD / 25% COD,
-   * shipping remains part of the amount due.
-   */
-  const allItemsPrepaid =
-    items.length > 0 &&
-    items.every(
-      (item) =>
-        item.paymentOption ===
-        "PREPAID"
+    const option = normalizePaymentOption(item.paymentOption);
+    const itemSubtotal = Math.max(
+      0,
+      Number(item.subtotal || 0) - Number(item.discountAmount || 0)
     );
 
-  if (allItemsPrepaid) {
-    onlineAmount +=
-      Number(shippingCharge) || 0;
+    if (option === "PREPAID") onlineAmount += itemSubtotal;
+    if (option === "ADVANCE_25_COD") onlineAmount += itemSubtotal * 0.25;
   }
 
-  const subtotal =
-    items.reduce(
-      (sum, item) =>
-        sum +
-        (Number(item.subtotal) || 0),
-      0
-    );
-
-  const total =
-    subtotal +
-    (Number(shippingCharge) || 0);
-
-  onlineAmount = Number(
-    onlineAmount.toFixed(2)
+  const allItemsPrepaid = items.length > 0 && items.every(
+    (item) => item.paymentOption === "PREPAID"
   );
+  if (allItemsPrepaid) onlineAmount += Number(shippingCharge) || 0;
 
-  const dueAmount = Number(
-    (total - onlineAmount).toFixed(2)
-  );
+  const subtotal = items.reduce((sum, item) => sum + (Number(item.subtotal) || 0), 0);
+  const discountAmount = items.reduce((sum, item) => sum + (Number(item.discountAmount) || 0), 0);
+  const total = Math.max(0, subtotal + (Number(shippingCharge) || 0) - discountAmount);
+  onlineAmount = Number(Math.min(total, onlineAmount).toFixed(2));
+  const dueAmount = Number(Math.max(0, total - onlineAmount).toFixed(2));
 
   return {
-    totalAmount: Number(
-      total.toFixed(2)
-    ),
-
-    advanceRequired:
-      onlineAmount,
-
+    totalAmount: Number(total.toFixed(2)),
+    advanceRequired: onlineAmount,
     paidAmount: 0,
-
     dueAmount,
-
-    /*
-     * Existing payment flow uses
-     * payment.amount for the amount
-     * that needs to be paid online.
-     */
-    amount:
-      onlineAmount,
+    amount: onlineAmount,
   };
+};
+
+const normalizeCouponCode = (value) => String(value || "").trim().toUpperCase();
+
+const calculateCouponDiscount = ({ coupon, items, subtotal, userId }) => {
+  const now = new Date();
+  if (!coupon || !coupon.isActive) throw new ApiError(400, "This coupon is not active.");
+  if (coupon.startDate && now < new Date(coupon.startDate)) throw new ApiError(400, "This coupon is not active yet.");
+  if (coupon.endDate && now > new Date(coupon.endDate)) throw new ApiError(400, "This coupon has expired.");
+  if (subtotal < Number(coupon.minOrderAmount || 0)) {
+    throw new ApiError(400, `Minimum order value for this coupon is ₹${Number(coupon.minOrderAmount || 0).toFixed(2)}.`);
+  }
+  if (coupon.usageLimit > 0 && coupon.usageCount >= coupon.usageLimit) {
+    throw new ApiError(400, "This coupon has reached its usage limit.");
+  }
+
+  const eligibleItems = items.filter((item) => {
+    if (coupon.appliesTo !== "SELECTED_PRODUCTS") return true;
+    return (coupon.applicableProducts || []).some((id) => String(id) === String(item.product));
+  });
+  const eligibleSubtotal = eligibleItems.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
+  if (!eligibleItems.length || eligibleSubtotal <= 0) {
+    throw new ApiError(400, "This coupon is not applicable to the products in your cart.");
+  }
+  if (coupon.discountType === "PERCENTAGE" && Number(coupon.value) > 100) {
+    throw new ApiError(400, "Invalid coupon configuration.");
+  }
+
+  let discount = coupon.discountType === "PERCENTAGE"
+    ? eligibleSubtotal * Number(coupon.value) / 100
+    : Number(coupon.value);
+  if (coupon.discountType === "PERCENTAGE" && Number(coupon.maxDiscount || 0) > 0) {
+    discount = Math.min(discount, Number(coupon.maxDiscount));
+  }
+  discount = Number(Math.min(eligibleSubtotal, Math.max(0, discount)).toFixed(2));
+
+  return { discountAmount: discount, eligibleSubtotal, eligibleItems };
 };
 
 /* -------------------------------------------------------------------------- */
@@ -175,6 +153,7 @@ export const createOrder = async (
     addressId,
     paymentMethod,
     note,
+    couponCode,
   } = req.body;
 
   /* ------------------------------------------------------------------------ */
@@ -465,14 +444,62 @@ export const createOrder = async (
   }
 
   /* ------------------------------------------------------------------------ */
+  /* COUPON VALIDATION + DISCOUNT ALLOCATION                                  */
+  /* ------------------------------------------------------------------------ */
+
+  let appliedCoupon = null;
+  let discountAmount = 0;
+  const normalizedCode = normalizeCouponCode(couponCode);
+
+  if (normalizedCode) {
+    const coupon = await Coupon.findOne({ code: normalizedCode });
+    if (coupon && Number(coupon.perUserLimit || 0) > 0) {
+      const priorUses = await Order.countDocuments({
+        user: req.user._id,
+        "coupon.code": normalizedCode,
+        status: { $ne: "CANCELLED" },
+      });
+      if (priorUses >= Number(coupon.perUserLimit)) {
+        throw new ApiError(400, "You have already used this coupon the maximum number of times.");
+      }
+    }
+    const result = calculateCouponDiscount({
+      coupon,
+      items,
+      subtotal,
+      userId: req.user._id,
+    });
+    discountAmount = result.discountAmount;
+
+    // Spread the discount across eligible items proportionally so that
+    // the online advance and COD balance are based on discounted item values.
+    let remainingDiscount = discountAmount;
+    for (let index = 0; index < result.eligibleItems.length; index++) {
+      const eligible = result.eligibleItems[index];
+      const isLast = index === result.eligibleItems.length - 1;
+      const share = isLast
+        ? remainingDiscount
+        : Number((discountAmount * Number(eligible.subtotal) / result.eligibleSubtotal).toFixed(2));
+      eligible.discountAmount = Number(Math.min(Number(eligible.subtotal), Math.max(0, share)).toFixed(2));
+      remainingDiscount = Number((remainingDiscount - eligible.discountAmount).toFixed(2));
+    }
+
+    appliedCoupon = {
+      coupon: coupon._id,
+      code: coupon.code,
+      title: coupon.title || coupon.code,
+      category: coupon.category,
+      discountType: coupon.discountType,
+      value: coupon.value,
+      discountAmount,
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
   /* PAYMENT BREAKDOWN                                                        */
   /* ------------------------------------------------------------------------ */
 
-  const paymentBreakdown =
-    calculatePaymentBreakdown(
-      items,
-      shippingCharge
-    );
+  const paymentBreakdown = calculatePaymentBreakdown(items, shippingCharge);
 
   const {
     totalAmount,
@@ -630,14 +657,19 @@ export const createOrder = async (
       payment,
 
       subtotal,
-
+      discountAmount,
+      coupon: appliedCoupon,
       shippingCharge,
-
-      total:
-        totalAmount,
-
+      total: totalAmount,
       note,
     });
+
+  if (appliedCoupon) {
+    await Coupon.updateOne(
+      { _id: appliedCoupon.coupon },
+      { $inc: { usageCount: 1 } }
+    );
+  }
 
   /* ------------------------------------------------------------------------ */
   /* REDUCE PHYSICAL STOCK                                                   */
@@ -687,7 +719,7 @@ export const createOrder = async (
     "WHATSAPP"
   ) {
     let message =
-      `🌿 *Beyond Waste Order*\n\n` +
+      `🍳 *Smart Kitchen Order*\n\n` +
       `🆔 Order ID: ${order._id}\n` +
       `💳 Payment Code: ${paymentCode}\n\n`;
 
@@ -774,6 +806,9 @@ export const createOrder = async (
          * Full order amount.
          */
         totalAmount,
+        subtotal,
+        discountAmount,
+        coupon: appliedCoupon,
 
         /*
          * Online amount.
@@ -1221,13 +1256,11 @@ export const getOrder =
           "user",
           "firstName lastName email phone"
         )
-        .populate({
-          path:
-            "items.product",
-
-          select:
-            "name slug images price discountPrice productType paymentOption digitalProduct",
-        });
+       .populate({
+  path: "items.product",
+  select:
+    "name slug images price discountPrice productType paymentOption digitalProduct weight length breadth height",
+});
 
     if (!order) {
       throw new ApiError(

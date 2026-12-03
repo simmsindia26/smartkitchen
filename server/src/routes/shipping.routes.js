@@ -1,0 +1,21 @@
+import { Router } from "express";
+import { getShippingInfo, checkPincode, calculateShippingRates, createShipment, assignShipmentCourier, scheduleShipmentPickup, getShipmentTracking, getShipmentLabel, cancelShipment, listShipments, listWarehouses, listReturnReasons, createReturnShipment } from "../controllers/shipping.controller.js";
+// Replace with your project's actual auth middleware path and role names.
+import { protect, authorize } from "../middlewares/auth.middleware.js";
+const router = Router();
+router.get("/info", getShippingInfo);
+router.post("/serviceability", checkPincode);
+router.post("/rates", calculateShippingRates);
+router.use(protect);
+router.use(authorize("admin", "superadmin"));
+router.get("/warehouses", listWarehouses);
+router.get("/return-reasons", listReturnReasons);
+router.get("/shipments", listShipments);
+router.post("/shipments", createShipment);
+router.post("/shipments/:orderId/assign", assignShipmentCourier);
+router.post("/shipments/:orderId/pickup", scheduleShipmentPickup);
+router.get("/shipments/:orderId/tracking", getShipmentTracking);
+router.get("/shipments/:orderId/label", getShipmentLabel);
+router.post("/shipments/:orderId/cancel", cancelShipment);
+router.post("/returns", createReturnShipment);
+export default router;

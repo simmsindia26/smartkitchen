@@ -8,44 +8,44 @@ interface FAQItem {
 
 const faqs: FAQItem[] = [
   {
-    question: "What is Beyond Waste?",
+    question: "What is Smart Kitchen?",
     answer:
-      "Beyond Waste is a sustainable gifting brand that transforms discarded and upcycled materials into beautiful, eco-friendly products.",
+      "Smart Kitchen is a premium culinary brand offering intelligent kitchen appliances, chef-grade tri-ply cookware, and precision culinary tools engineered for modern home cooking.",
   },
   {
-    question: "Are your products handmade?",
+    question: "Are your cookware products safe and toxin-free?",
     answer:
-      "Yes. Most of our products are handcrafted by skilled artisans using recycled, reclaimed, and environmentally responsible materials.",
+      "Yes. All our cookware is 100% free from PFOA, PTFE, lead, and cadmium. We use food-grade 304/316 stainless steel and non-toxic ceramic coatings that preserve the purity and flavor of your food.",
   },
   {
-    question: "Do you deliver across India?",
+    question: "Are your cookware sets compatible with induction cooktops?",
     answer:
-      "Yes, we deliver to most locations across India through our trusted logistics partners.",
+      "Yes. Our tri-ply and cast-iron cookware collections are designed with magnetic stainless steel bases compatible with induction, gas, electric, and ceramic cooktops.",
   },
   {
-    question: "How long does delivery take?",
+    question: "Do Smart Kitchen appliances come with a warranty?",
     answer:
-      "Orders are generally delivered within 2–7 business days depending on your location.",
+      "All Smart Kitchen electronic appliances include a comprehensive 1-to-2 year manufacturer warranty covering electrical components, heating elements, and motor functions.",
   },
   {
-    question: "Can I cancel my order?",
+    question: "How long does shipping and delivery take?",
     answer:
-      "Yes. Orders can be cancelled before they are shipped. Once dispatched, cancellations are no longer possible.",
+      "Orders are typically processed within 24–48 hours and delivered within 2–6 business days across India via insured courier partners.",
   },
   {
-    question: "Do you accept returns?",
+    question: "Can I return or exchange a product?",
     answer:
-      "Yes. Eligible products can be returned within 7 days of delivery as per our Refund & Return Policy.",
+      "Yes. If your product is damaged, defective, or incorrect, you can request a return or replacement within 7 days of delivery under our Refund & Return Policy.",
   },
   {
-    question: "How can I track my order?",
+    question: "How can I track my appliance order?",
     answer:
-      "Once your order is shipped, you'll receive a tracking link via Email, SMS, or WhatsApp.",
+      "Once your package is dispatched, you will receive an automated tracking link with real-time courier updates via Email, SMS, and your account dashboard.",
   },
   {
-    question: "Are your products environmentally friendly?",
+    question: "How do I clean and maintain tri-ply cookware?",
     answer:
-      "Absolutely. Sustainability is at the heart of Beyond Waste. We focus on reducing waste by creating high-quality products from recycled and upcycled materials.",
+      "Allow the pan to cool before washing. Use warm water, mild dish soap, and a soft sponge. For stubborn food residues, soak in warm water with a dash of vinegar or baking soda.",
   },
 ];
 
@@ -57,22 +57,22 @@ const FAQ = () => {
   };
 
   return (
-    <div className="bg-[#FAFBF9] min-h-screen py-16 text-gray-800">
+    <div className="bg-[#0C0D0E] min-h-screen py-16 text-white">
       <section className="container mx-auto px-4 max-w-4xl">
         {/* Header */}
         <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-xs font-semibold text-[#315C43] mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#E59819]/30 bg-[#E59819]/10 px-4 py-1.5 text-xs font-semibold text-[#E59819] mb-4">
             <FiHelpCircle />
             Help Center
           </div>
           <h1
-            className="text-4xl md:text-5xl font-bold text-gray-900"
+            className="text-4xl md:text-5xl font-bold text-white"
             style={{ fontFamily: "Playfair Display, serif" }}
           >
             Frequently Asked Questions
           </h1>
-          <p className="mt-4 text-base md:text-lg text-gray-600 max-w-2xl mx-auto">
-            Everything you need to know about Beyond Waste, our sustainable mission, and our handcrafted products.
+          <p className="mt-4 text-base md:text-lg text-gray-400 max-w-2xl mx-auto">
+            Everything you need to know about Smart Kitchen, our intelligent appliances, cookware materials, and warranties.
           </p>
         </div>
 
@@ -84,15 +84,15 @@ const FAQ = () => {
             return (
               <div
                 key={index}
-                className={`overflow-hidden rounded-2xl bg-white border transition-all duration-200 ${
+                className={`overflow-hidden rounded-2xl bg-[#13151A] border transition-all duration-200 ${
                   isOpen
-                    ? "border-emerald-500/50 shadow-md ring-1 ring-emerald-500/20"
-                    : "border-gray-200/80 shadow-sm hover:border-gray-300"
+                    ? "border-[#E59819]/50 shadow-md ring-1 ring-[#E59819]/20"
+                    : "border-white/10 shadow-sm hover:border-white/20"
                 }`}
               >
                 <button
                   onClick={() => toggle(index)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-medium text-gray-900 transition focus:outline-none"
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-medium text-white transition focus:outline-none"
                   aria-expanded={isOpen}
                 >
                   <span className="text-base md:text-lg font-semibold">
@@ -102,8 +102,8 @@ const FAQ = () => {
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
                       isOpen
-                        ? "bg-[#315C43] text-white rotate-180"
-                        : "bg-gray-100 text-gray-500"
+                        ? "bg-[#E59819] text-black rotate-180"
+                        : "bg-white/10 text-gray-300"
                     }`}
                   >
                     <FiChevronDown className="h-5 w-5" />
@@ -117,7 +117,7 @@ const FAQ = () => {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="border-t border-gray-100 px-6 py-5 text-sm md:text-base text-gray-600 leading-relaxed bg-emerald-50/20">
+                    <div className="border-t border-white/[0.08] px-6 py-5 text-sm md:text-base text-gray-300 leading-relaxed bg-white/[0.02]">
                       {faq.answer}
                     </div>
                   </div>
@@ -128,9 +128,9 @@ const FAQ = () => {
         </div>
 
         {/* Support Banner */}
-        <div className="mt-16 rounded-3xl bg-[#315C43] p-8 md:p-12 text-center text-white shadow-lg relative overflow-hidden">
+        <div className="mt-16 rounded-3xl bg-[#13151A] p-8 md:p-12 text-center text-white shadow-lg relative overflow-hidden border border-white/10">
           <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-800/80 text-emerald-200 mx-auto">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E59819]/15 text-[#E59819] mx-auto">
               <FiMessageCircle className="h-6 w-6" />
             </div>
             <h2
@@ -139,30 +139,30 @@ const FAQ = () => {
             >
               Still have questions?
             </h2>
-            <p className="text-emerald-100 text-sm md:text-base leading-relaxed">
-              Our support team is always ready to help you with your orders, products, or custom gifting requirements.
+            <p className="text-gray-300 text-sm md:text-base leading-relaxed">
+              Our culinary specialists and appliance support team are always ready to assist you.
             </p>
 
             <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 font-semibold text-[#315C43] transition hover:bg-emerald-50 shadow-md text-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#E59819] px-7 py-3.5 font-semibold text-black transition hover:bg-[#F5A623] shadow-md text-sm"
               >
-                Contact Us
+                Contact Support
               </a>
               <a
-                href="mailto:hello@beyondwaste.in"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-800/60 px-7 py-3.5 font-semibold text-white transition hover:bg-emerald-800 border border-emerald-700/50 text-sm"
+                href="mailto:hello@smartkitchen.in"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/[0.06] px-7 py-3.5 font-semibold text-white transition hover:bg-white/10 border border-white/15 text-sm"
               >
                 <FiMail className="h-4 w-4" />
-                hello@beyondwaste.in
+                hello@smartkitchen.in
               </a>
             </div>
           </div>
 
           {/* Background Glow Accents */}
-          <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-emerald-800/30 blur-2xl pointer-events-none" />
-          <div className="absolute -top-16 -right-16 h-64 w-64 rounded-full bg-emerald-800/30 blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-[#E59819]/10 blur-2xl pointer-events-none" />
+          <div className="absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#E59819]/10 blur-2xl pointer-events-none" />
         </div>
       </section>
     </div>

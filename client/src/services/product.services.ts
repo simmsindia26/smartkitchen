@@ -18,9 +18,14 @@ const getProductsByFestival = (festivalId: string) => {
   return api.get(`/products/festival/${festivalId}`);
 };
 
+const getProductsByBrand = (brandId: string) => {
+  return api.get(`/products/brand/${brandId}`);
+};
+
 export default {
   getProducts,
   getProduct,
   getFeaturedProducts,
   getProductsByFestival,
+  getProductsByBrand,
 };

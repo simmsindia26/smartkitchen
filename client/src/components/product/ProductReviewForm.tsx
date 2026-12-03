@@ -48,24 +48,24 @@ const ProductReviewForm = ({ productId }: Props) => {
   };
 
   return (
-    <section className="mt-16 border-t border-[#E4E2D5] pt-12">
+    <section className="mt-16 border-t border-white/10 pt-12">
       {/* Header */}
       <div className="max-w-2xl">
         <div className="flex items-center gap-2 mb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
             <FiMessageCircle size={17} />
           </div>
 
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6C7E32]">
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E59819]">
             Your Experience
           </span>
         </div>
 
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#294536]">
+        <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
           Write a Review
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-[#737A70]">
+        <p className="mt-2 text-sm leading-6 text-[#9CA3AF]">
           We would love to hear about your experience with this product.
           Your feedback helps us improve and helps others make better choices.
         </p>
@@ -74,11 +74,11 @@ const ProductReviewForm = ({ productId }: Props) => {
       {/* Rating Section */}
       <div className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <label className="text-sm font-semibold text-[#294536]">
+          <label className="text-sm font-semibold text-white">
             Your Rating
           </label>
 
-          <span className="text-xs text-[#858B7E]">
+          <span className="text-xs text-[#9CA3AF]">
             {rating} out of 5
           </span>
         </div>
@@ -107,8 +107,8 @@ const ProductReviewForm = ({ productId }: Props) => {
                   duration-200
                   ${
                     active
-                      ? "border-[#C6A548] bg-[#FFF3C9] text-[#294536]"
-                      : "border-[#E4E2D5] bg-white text-[#B9BDB2] hover:border-[#A6B57A] hover:bg-[#F5F8EA]"
+                      ? "border-[#C6A548] bg-[rgba(229,152,25,0.15)] text-white"
+                      : "border-white/10 bg-[#131418]/85 text-white text-[#B9BDB2] hover:border-[#A6B57A] hover:bg-[#E59819]/15 text-[#E59819]"
                   }
                 `}
               >
@@ -117,13 +117,13 @@ const ProductReviewForm = ({ productId }: Props) => {
                   className={
                     active
                       ? "fill-[#C6A548] text-[#C6A548]"
-                      : "text-[#B9BDB2] group-hover:text-[#6C7E32]"
+                      : "text-[#B9BDB2] group-hover:text-[#E59819]"
                   }
                 />
 
                 <span
                   className={`text-xs font-semibold ${
-                    active ? "text-[#294536]" : "text-[#858B7E]"
+                    active ? "text-white" : "text-[#9CA3AF]"
                   }`}
                 >
                   {star}
@@ -135,7 +135,7 @@ const ProductReviewForm = ({ productId }: Props) => {
       </div>
 
       {/* Selected Rating Message */}
-      <div className="mt-5 flex items-center gap-2 rounded-lg border border-[#E8E7DC] bg-[#F8FAF0] px-4 py-3">
+      <div className="mt-5 flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#14151B] px-4 py-3">
         <FiSun className="shrink-0 text-[#C6A548]" size={17} />
 
         <p className="text-xs leading-5 text-[#6F756A]">
@@ -156,17 +156,17 @@ const ProductReviewForm = ({ productId }: Props) => {
         <div className="mb-3 flex items-center justify-between">
           <label
             htmlFor="product-review"
-            className="text-sm font-semibold text-[#294536]"
+            className="text-sm font-semibold text-white"
           >
             Your Review
           </label>
 
-          <span className="text-xs text-[#858B7E]">
+          <span className="text-xs text-[#9CA3AF]">
             {review.length} characters
           </span>
         </div>
 
-        <div className="relative overflow-hidden rounded-xl border border-[#E4E2D5] bg-white transition-colors duration-200 focus-within:border-[#A6B57A] focus-within:ring-2 focus-within:ring-[#A6B57A]/20">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#131418]/85 text-white transition-colors duration-200 focus-within:border-[#A6B57A] focus-within:ring-2 focus-within:ring-[#A6B57A]/20">
           <textarea
             id="product-review"
             rows={6}
@@ -182,15 +182,15 @@ const ProductReviewForm = ({ productId }: Props) => {
               py-4
               text-sm
               leading-6
-              text-[#294536]
+              text-white
               outline-none
               placeholder:text-[#A1A69A]
             "
           />
 
-          <div className="flex items-center justify-between border-t border-[#E8E7DC] bg-[#FAFBF6] px-4 py-2.5">
-            <div className="flex items-center gap-2 text-[11px] text-[#858B7E]">
-              <FiCheck size={13} className="text-[#6C7E32]" />
+          <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#14151B] px-4 py-2.5">
+            <div className="flex items-center gap-2 text-[11px] text-[#9CA3AF]">
+              <FiCheck size={13} className="text-[#E59819]" />
               <span>Your honest feedback is appreciated.</span>
             </div>
 
@@ -204,13 +204,13 @@ const ProductReviewForm = ({ productId }: Props) => {
       {/* Submit Area */}
       <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
-          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F8EA] text-[#6C7E32]">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E59819]/15 text-[#E59819] text-[#E59819]">
             <FiSun size={15} />
           </div>
 
-          <p className="max-w-md text-xs leading-5 text-[#858B7E]">
-            Reviews help our community discover products that fit their
-            natural wellness journey.
+          <p className="max-w-md text-xs leading-5 text-[#9CA3AF]">
+            Reviews help our community discover appliances and cookware that elevate their
+            smart kitchen experience.
           </p>
         </div>
 
@@ -225,7 +225,7 @@ const ProductReviewForm = ({ productId }: Props) => {
             justify-center
             gap-2
             rounded-lg
-            bg-[#294536]
+            bg-[#E59819] text-black
             px-7
             py-3.5
             text-sm
@@ -237,7 +237,7 @@ const ProductReviewForm = ({ productId }: Props) => {
             hover:shadow-md
             disabled:cursor-not-allowed
             disabled:opacity-50
-            disabled:hover:bg-[#294536]
+            disabled:hover:bg-[#E59819] text-black
             disabled:hover:shadow-none
           "
         >

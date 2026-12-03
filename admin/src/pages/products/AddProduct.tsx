@@ -15,8 +15,14 @@ import {
 } from "lucide-react";
 
 import api from "../../services/api";
+import RichTextEditor from "../components/RichTextEditor";
 
 interface Category {
+  _id: string;
+  name: string;
+}
+
+interface Brand {
   _id: string;
   name: string;
 }
@@ -30,16 +36,22 @@ interface FormValues {
   name: string;
   slug: string;
   productType: "PHYSICAL" | "DIGITAL";
-  category: string;
+  categories: string[];
+  brand: string;
   festival: string;
   price: number;
   discountPrice: number;
   stock: number;
+  weight: number;
+  height: number;
+  length: number;
+  breadth: number;
   sku: string;
   featured: boolean;
   status: string;
   shortDescription: string;
   description: string;
+  youtubeVideoUrl: string;
 
   paymentOption: "PREPAID" | "COD" | "ADVANCE_25_COD";
 }
@@ -56,12 +68,19 @@ const AddProduct = () => {
   } = useForm<FormValues>({
     defaultValues: {
       productType: "PHYSICAL",
+      categories: [],
+      brand: "",
       featured: false,
       status: "ACTIVE",
       stock: 0,
+      weight: 0,
+      height: 0,
+      length: 0,
+      breadth: 0,
       price: 0,
       discountPrice: 0,
       paymentOption: "PREPAID",
+      youtubeVideoUrl: "",
     },
   });
 
@@ -69,6 +88,7 @@ const AddProduct = () => {
   const paymentOption = watch("paymentOption");
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [brands, setBrands] = useState<Brand[]>([]);
   const [festivals, setFestivals] = useState<Festival[]>([]);
 
   const [images, setImages] = useState<File[]>([]);
@@ -87,17 +107,19 @@ const AddProduct = () => {
 
   const loadData = async () => {
     try {
-      const [categoryRes, festivalRes] = await Promise.all([
+      const [categoryRes, brandRes, festivalRes] = await Promise.all([
         api.get("/categories"),
+        api.get("/brands"),
         api.get("/festivals"),
       ]);
 
       setCategories(categoryRes.data.data || []);
+      setBrands(brandRes.data.data || []);
       setFestivals(festivalRes.data.data?.festivals || []);
     } catch (err) {
       console.error(err);
 
-      toast.error("Failed to load categories and festivals");
+      toast.error("Failed to load categories, brands and festivals");
     }
   };
 
@@ -271,10 +293,19 @@ const AddProduct = () => {
         data.productType
       );
 
-      formData.append(
-        "category",
-        data.category
-      );
+      if (!data.categories || data.categories.length === 0) {
+        toast.error("Please select at least one category");
+        return;
+      }
+
+      // Send the selected category IDs as JSON for reliable multipart parsing.
+      formData.append("categories", JSON.stringify(data.categories));
+      // Backward compatibility for older code that expects one primary category.
+      formData.append("category", data.categories[0]);
+
+      if (data.brand) {
+        formData.append("brand", data.brand);
+      }
 
       if (data.festival) {
         formData.append(
@@ -320,6 +351,23 @@ const AddProduct = () => {
           : String(data.stock || 0)
       );
 
+      formData.append(
+        "weight",
+        data.productType === "DIGITAL" ? "0" : String(data.weight || 0)
+      );
+      formData.append(
+        "height",
+        data.productType === "DIGITAL" ? "0" : String(data.height || 0)
+      );
+      formData.append(
+        "length",
+        data.productType === "DIGITAL" ? "0" : String(data.length || 0)
+      );
+      formData.append(
+        "breadth",
+        data.productType === "DIGITAL" ? "0" : String(data.breadth || 0)
+      );
+
       if (data.sku) {
         formData.append(
           "sku",
@@ -345,6 +393,11 @@ const AddProduct = () => {
       formData.append(
         "description",
         data.description || ""
+      );
+
+      formData.append(
+        "youtubeVideoUrl",
+        data.youtubeVideoUrl || ""
       );
 
       /* -------------------------------------------------------------- */
@@ -510,33 +563,76 @@ const AddProduct = () => {
               />
             </div>
 
-            {/* CATEGORY */}
+            {/* MULTIPLE CATEGORIES */}
+            <div className="md:col-span-2">
+              <label className="font-medium">
+                Categories <span className="text-red-500">*</span>
+              </label>
+              <p className="mt-1 text-sm text-slate-500">
+                Select one or more categories for this product.
+              </p>
+
+              <div className="mt-3 grid gap-3 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-3">
+                {categories.map((category) => {
+                  const selected = (watch("categories") || []).includes(category._id);
+                  return (
+                    <label
+                      key={category._id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition ${
+                        selected
+                          ? "border-emerald-500 bg-emerald-50"
+                          : "border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={(e) => {
+                          const current = watch("categories") || [];
+                          const next = e.target.checked
+                            ? [...current, category._id]
+                            : current.filter((id) => id !== category._id);
+                          setValue("categories", next, {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        }}
+                        className="h-4 w-4 accent-emerald-600"
+                      />
+                      <span className="text-sm font-medium">{category.name}</span>
+                    </label>
+                  );
+                })}
+                {categories.length === 0 && (
+                  <p className="text-sm text-slate-500">No categories available. Create a category first.</p>
+                )}
+              </div>
+              {(watch("categories") || []).length > 0 && (
+                <p className="mt-2 text-sm text-emerald-700">
+                  {(watch("categories") || []).length} categor{(watch("categories") || []).length === 1 ? "y" : "ies"} selected
+                </p>
+              )}
+            </div>
+
+            {/* BRAND */}
             <div>
               <label className="font-medium">
-                Category
+                Brand
               </label>
 
               <select
-                {...register("category", {
-                  required:
-                    "Category is required",
-                })}
+                {...register("brand")}
                 className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
               >
                 <option value="">
-                  Select Category
+                  No Brand
                 </option>
 
-                {categories.map(
-                  (category) => (
-                    <option
-                      key={category._id}
-                      value={category._id}
-                    >
-                      {category.name}
-                    </option>
-                  )
-                )}
+                {brands.map((brand) => (
+                  <option key={brand._id} value={brand._id}>
+                    {brand.name}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -654,6 +750,67 @@ const AddProduct = () => {
                   className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
                 />
               </div>
+            )}
+
+            {/* WEIGHT & DIMENSIONS */}
+            {productType === "PHYSICAL" && (
+              <>
+                <div>
+                  <label className="font-medium">
+                    Weight (kg)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    {...register("weight", { valueAsNumber: true })}
+                    placeholder="0"
+                    className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-medium">
+                    Length (m)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    {...register("length", { valueAsNumber: true })}
+                    placeholder="0"
+                    className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-medium">
+                    Breadth (m)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    {...register("breadth", { valueAsNumber: true })}
+                    placeholder="0"
+                    className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-medium">
+                    Height (m)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    {...register("height", { valueAsNumber: true })}
+                    placeholder="0"
+                    className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </>
             )}
 
             {/* STATUS */}
@@ -1064,14 +1221,31 @@ const AddProduct = () => {
             className="mb-5 w-full rounded-xl border p-4 outline-none focus:border-emerald-500"
           />
 
-          <textarea
-            rows={8}
-            {...register(
-              "description"
-            )}
-            placeholder="Product Description"
-            className="w-full rounded-xl border p-4 outline-none focus:border-emerald-500"
+          <RichTextEditor
+            value={watch("description") || ""}
+            onChange={(html) =>
+              setValue("description", html, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+            placeholder="Write your product description..."
           />
+
+          <div className="mt-6">
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              YouTube Product Video URL (optional)
+            </label>
+            <input
+              type="url"
+              {...register("youtubeVideoUrl")}
+              placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+              className="w-full rounded-xl border border-slate-200 p-4 outline-none focus:border-emerald-500"
+            />
+            <p className="mt-2 text-xs text-slate-500">
+              Paste a YouTube video, Shorts, or youtu.be link. It will appear on the product details page.
+            </p>
+          </div>
 
         </div>
 

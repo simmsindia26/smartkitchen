@@ -26,11 +26,18 @@ import {
 import { toast } from "sonner";
 
 import api from "../../services/api";
+import RichTextEditor from "../components/RichTextEditor";
 
 interface Category {
   _id: string;
   name: string;
   slug: string;
+}
+
+interface Brand {
+  _id: string;
+  name: string;
+  slug?: string;
 }
 
 interface Festival {
@@ -67,7 +74,11 @@ interface Product {
     | "PHYSICAL"
     | "DIGITAL";
 
-  category?: Category;
+  category?: Category | string;
+
+  categories?: (Category | string)[];
+
+  brand?: Brand | string | null;
 
   festival?: Festival | null;
 
@@ -75,11 +86,21 @@ interface Product {
 
   description?: string;
 
+  youtubeVideoUrl?: string;
+
   price: number;
 
   discountPrice: number;
 
   stock: number;
+
+  weight?: number;
+
+  height?: number;
+
+  length?: number;
+
+  breadth?: number;
 
   sku?: string;
 
@@ -102,7 +123,9 @@ interface FormState {
     | "PHYSICAL"
     | "DIGITAL";
 
-  category: string;
+  categories: string[];
+
+  brand: string;
 
   festival: string;
 
@@ -110,11 +133,21 @@ interface FormState {
 
   description: string;
 
+  youtubeVideoUrl: string;
+
   price: string;
 
   discountPrice: string;
 
   stock: string;
+
+  weight: string;
+
+  height: string;
+
+  length: string;
+
+  breadth: string;
 
   sku: string;
 
@@ -147,6 +180,9 @@ const EditProduct = () => {
   const [categories, setCategories] =
     useState<Category[]>([]);
 
+  const [brands, setBrands] =
+    useState<Brand[]>([]);
+
   const [festivals, setFestivals] =
     useState<Festival[]>([]);
 
@@ -170,7 +206,9 @@ const EditProduct = () => {
       productType:
         "PHYSICAL",
 
-      category: "",
+      categories: [],
+
+      brand: "",
 
       festival: "",
 
@@ -178,11 +216,21 @@ const EditProduct = () => {
 
       description: "",
 
+      youtubeVideoUrl: "",
+
       price: "",
 
       discountPrice: "",
 
       stock: "",
+
+      weight: "",
+
+      height: "",
+
+      length: "",
+
+      breadth: "",
 
       sku: "",
 
@@ -208,6 +256,7 @@ const EditProduct = () => {
       const [
         productRes,
         categoryRes,
+        brandRes,
         festivalRes,
       ] = await Promise.all([
         /*
@@ -221,6 +270,10 @@ const EditProduct = () => {
 
         api.get(
           "/categories"
+        ),
+
+        api.get(
+          "/brands"
         ),
 
         api.get(
@@ -256,10 +309,20 @@ const EditProduct = () => {
             ? "DIGITAL"
             : "PHYSICAL",
 
-        category:
-          productData.category?._id ||
-          productData.category ||
-          "",
+        categories: Array.isArray(productData.categories) && productData.categories.length
+          ? productData.categories.map((item: Category | string) =>
+              typeof item === "string" ? item : item._id
+            )
+          : productData.category
+            ? [typeof productData.category === "string"
+                ? productData.category
+                : productData.category._id]
+            : [],
+
+        brand:
+          typeof productData.brand === "string"
+            ? productData.brand
+            : productData.brand?._id || "",
 
         festival:
           productData.festival?._id ||
@@ -272,6 +335,10 @@ const EditProduct = () => {
 
         description:
           productData.description ||
+          "",
+
+        youtubeVideoUrl:
+          productData.youtubeVideoUrl ||
           "",
 
         price:
@@ -291,6 +358,14 @@ const EditProduct = () => {
             productData.stock ??
               ""
           ),
+
+        weight: String(productData.weight ?? 0),
+
+        height: String(productData.height ?? 0),
+
+        length: String(productData.length ?? 0),
+
+        breadth: String(productData.breadth ?? 0),
 
         sku:
           productData.sku ||
@@ -318,6 +393,18 @@ const EditProduct = () => {
           ? categoryData
           : categoryData?.categories ||
               []
+      );
+
+      /* -------------------------------------------------------------- */
+      /* BRANDS                                                          */
+      /* -------------------------------------------------------------- */
+
+      const brandData = brandRes.data?.data;
+
+      setBrands(
+        Array.isArray(brandData)
+          ? brandData
+          : brandData?.brands || []
       );
 
       /* -------------------------------------------------------------- */
@@ -398,9 +485,25 @@ const EditProduct = () => {
   ) => {
     if (!e.target.files) return;
 
-    setImages(
-      Array.from(e.target.files)
-    );
+    setImages((previous) => [
+      ...previous,
+      ...Array.from(e.target.files || []),
+    ]);
+    e.target.value = "";
+  };
+
+  const removeNewImage = (index: number) => {
+    setImages((previous) => previous.filter((_, i) => i !== index));
+  };
+
+  const removeExistingImage = (index: number) => {
+    setProduct((previous) => {
+      if (!previous) return previous;
+      return {
+        ...previous,
+        images: (previous.images || []).filter((_, i) => i !== index),
+      };
+    });
   };
 
   /* ======================================================================== */
@@ -526,10 +629,21 @@ const EditProduct = () => {
         form.productType
       );
 
-      formData.append(
-        "category",
-        form.category
-      );
+      if (!form.categories.length) {
+        toast.error("Please select at least one category.");
+        setSaving(false);
+        return;
+      }
+
+      formData.append("categories", JSON.stringify(form.categories));
+      // Keep first selected category as the legacy primary category.
+      formData.append("category", form.categories[0]);
+
+      if (form.brand) {
+        formData.append("brand", form.brand);
+      } else {
+        formData.append("brand", "");
+      }
 
       if (form.festival) {
         formData.append(
@@ -555,6 +669,11 @@ const EditProduct = () => {
       formData.append(
         "description",
         form.description
+      );
+
+      formData.append(
+        "youtubeVideoUrl",
+        form.youtubeVideoUrl || ""
       );
 
       /* ------------------------------------------------------------ */
@@ -583,6 +702,23 @@ const EditProduct = () => {
           : form.stock
       );
 
+      formData.append(
+        "weight",
+        form.productType === "DIGITAL" ? "0" : form.weight || "0"
+      );
+      formData.append(
+        "height",
+        form.productType === "DIGITAL" ? "0" : form.height || "0"
+      );
+      formData.append(
+        "length",
+        form.productType === "DIGITAL" ? "0" : form.length || "0"
+      );
+      formData.append(
+        "breadth",
+        form.productType === "DIGITAL" ? "0" : form.breadth || "0"
+      );
+
       /* ------------------------------------------------------------ */
       /* SKU                                                           */
       /* ------------------------------------------------------------ */
@@ -609,6 +745,14 @@ const EditProduct = () => {
       );
 
       /* ------------------------------------------------------------ */
+      /* KEEP ONLY EXISTING IMAGES THAT HAVE NOT BEEN REMOVED          */
+      /* ------------------------------------------------------------ */
+
+      formData.append(
+        "existingImages",
+        JSON.stringify(product?.images || [])
+      );
+
       /* NEW IMAGES                                                    */
       /* ------------------------------------------------------------ */
 
@@ -844,50 +988,68 @@ const EditProduct = () => {
 
             </Field>
 
-            {/* CATEGORY */}
+            {/* MULTIPLE CATEGORIES */}
 
             <Field
-              label="Category"
+              label="Categories (select one or more)"
               required
             >
+              <div className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2">
+                {categories.map((category) => {
+                  const selected = form.categories.includes(category._id);
+                  return (
+                    <label
+                      key={category._id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition ${
+                        selected
+                          ? "border-emerald-500 bg-emerald-50"
+                          : "border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={(e) => {
+                          const next = e.target.checked
+                            ? [...form.categories, category._id]
+                            : form.categories.filter((categoryId) => categoryId !== category._id);
+                          updateField("categories", next);
+                        }}
+                        className="h-4 w-4 accent-emerald-600"
+                      />
+                      <span className="text-sm font-medium">{category.name}</span>
+                    </label>
+                  );
+                })}
+                {categories.length === 0 && (
+                  <p className="text-sm text-slate-500">No categories available. Create a category first.</p>
+                )}
+              </div>
+              {form.categories.length > 0 && (
+                <p className="mt-2 text-sm text-emerald-700">
+                  {form.categories.length} categor{form.categories.length === 1 ? "y" : "ies"} selected
+                </p>
+              )}
+            </Field>
 
+            {/* BRAND */}
+
+            <Field label="Brand">
               <select
-                value={
-                  form.category
-                }
+                value={form.brand}
                 onChange={(e) =>
-                  updateField(
-                    "category",
-                    e.target.value
-                  )
+                  updateField("brand", e.target.value)
                 }
-                required
                 className="input"
               >
+                <option value="">No Brand</option>
 
-                <option value="">
-                  Select Category
-                </option>
-
-                {categories.map(
-                  (category) => (
-                    <option
-                      key={
-                        category._id
-                      }
-                      value={
-                        category._id
-                      }
-                    >
-                      {
-                        category.name
-                      }
-                    </option>
-                  )
-                )}
-
+                {brands.map((brand) => (
+                  <option key={brand._id} value={brand._id}>
+                    {brand.name}
+                  </option>
+                ))}
               </select>
-
             </Field>
 
             {/* FESTIVAL */}
@@ -1022,6 +1184,54 @@ const EditProduct = () => {
                 />
 
               </Field>
+            )}
+
+            {form.productType === "PHYSICAL" && (
+              <>
+                <Field label="Weight (kg)">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    value={form.weight}
+                    onChange={(e) => updateField("weight", e.target.value)}
+                    className="input"
+                  />
+                </Field>
+
+                <Field label="Length (m)">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    value={form.length}
+                    onChange={(e) => updateField("length", e.target.value)}
+                    className="input"
+                  />
+                </Field>
+
+                <Field label="Breadth (m)">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    value={form.breadth}
+                    onChange={(e) => updateField("breadth", e.target.value)}
+                    className="input"
+                  />
+                </Field>
+
+                <Field label="Height (m)">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    value={form.height}
+                    onChange={(e) => updateField("height", e.target.value)}
+                    className="input"
+                  />
+                </Field>
+              </>
             )}
 
           </div>
@@ -1238,20 +1448,27 @@ const EditProduct = () => {
 
             <Field label="Description">
 
-              <textarea
-                value={
-                  form.description
+              <RichTextEditor
+                value={form.description || ""}
+                onChange={(html) =>
+                  updateField("description", html)
                 }
-                onChange={(e) =>
-                  updateField(
-                    "description",
-                    e.target.value
-                  )
-                }
-                rows={8}
-                className="input resize-y"
+                placeholder="Write your product description..."
               />
 
+            </Field>
+
+            <Field label="YouTube Product Video URL (optional)">
+              <input
+                type="url"
+                value={form.youtubeVideoUrl || ""}
+                onChange={(e) => updateField("youtubeVideoUrl", e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+                className="input"
+              />
+              <p className="mt-2 text-xs text-slate-500">
+                Supports standard YouTube, Shorts, and youtu.be links.
+              </p>
             </Field>
 
           </div>
@@ -1281,20 +1498,23 @@ const EditProduct = () => {
               <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
 
                 {product.images.map(
-                  (
-                    image,
-                    index
-                  ) => (
-                    <img
-                      key={index}
-                      src={
-                        image.url
-                      }
-                      alt={
-                        product.name
-                      }
-                      className="aspect-square w-full rounded-2xl object-cover"
-                    />
+                  (image, index) => (
+                    <div key={image.public_id || image.url || index} className="relative">
+                      <img
+                        src={image.url}
+                        alt={product.name}
+                        className="aspect-square w-full rounded-2xl object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeExistingImage(index)}
+                        aria-label={`Remove image ${index + 1}`}
+                        title="Remove image"
+                        className="absolute right-2 top-2 z-10 rounded-full bg-red-600 p-1.5 text-white shadow-md transition hover:bg-red-700"
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
                   )
                 )}
 
@@ -1327,15 +1547,27 @@ const EditProduct = () => {
 
           </label>
 
-          {images.length >
-            0 && (
-            <p className="mt-3 text-sm text-slate-500">
-              {images.length} new image
-              {images.length > 1
-                ? "s"
-                : ""}{" "}
-              selected.
-            </p>
+          {images.length > 0 && (
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {images.map((image, index) => (
+                <div key={`${image.name}-${index}`} className="relative">
+                  <img
+                    src={URL.createObjectURL(image)}
+                    alt={image.name || `New product image ${index + 1}`}
+                    className="aspect-square w-full rounded-2xl object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeNewImage(index)}
+                    aria-label={`Remove new image ${index + 1}`}
+                    title="Remove image"
+                    className="absolute right-2 top-2 z-10 rounded-full bg-red-600 p-1.5 text-white shadow-md transition hover:bg-red-700"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
 
         </div>

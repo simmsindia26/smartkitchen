@@ -1,6 +1,5 @@
 import {
   FiAlertCircle,
-  FiClock,
   FiDollarSign,
   FiHelpCircle,
   FiMail,
@@ -12,11 +11,11 @@ import {
 
 const RefundPolicy = () => {
   return (
-    <div className="bg-[#FAFBF9] min-h-screen py-16 text-gray-800">
+    <div className="bg-[#0C0D0E] min-h-screen py-16 text-gray-800">
       <section className="container mx-auto px-4 max-w-5xl">
         {/* Header */}
         <div className="mb-12 border-b pb-8 border-gray-200">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-xs font-semibold text-[#315C43] mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-xs font-semibold text-[#E59819] mb-4">
             <FiRotateCcw />
             Customer Satisfaction & Assurance
           </div>
@@ -34,16 +33,16 @@ const RefundPolicy = () => {
         {/* Introduction Callout */}
         <div className="mb-10 rounded-3xl bg-white p-8 shadow-sm border border-emerald-900/10">
           <h2
-            className="text-2xl font-bold text-[#315C43] mb-3"
+            className="text-2xl font-bold text-[#E59819] mb-3"
             style={{ fontFamily: "Playfair Display, serif" }}
           >
             1. Our Commitment
           </h2>
           <p className="text-gray-600 leading-relaxed">
-            At <strong>Beyond Waste</strong>, every product is handcrafted with care using recycled and upcycled materials. We strive to ensure that every order reaches you in excellent condition while supporting sustainable practices.
+            At <strong>Smart Kitchen</strong>, every product is engineered with precision using certified food-grade materials. We strive to ensure that every appliance and cookware piece reaches you in pristine condition with full warranty coverage.
           </p>
-          <div className="mt-4 rounded-xl bg-emerald-50/70 p-4 border-l-4 border-[#315C43] text-sm text-[#315C43] font-medium">
-            Note: Slight variations in color, texture, or pattern are natural in upcycled materials and make each piece unique—not defective!
+          <div className="mt-4 rounded-xl bg-emerald-50/70 p-4 border-l-4 border-[#315C43] text-sm text-[#E59819] font-medium">
+            Note: All smart appliances come with comprehensive manufacturer warranty coverage against electrical and functional defects.
           </div>
         </div>
 
@@ -51,7 +50,7 @@ const RefundPolicy = () => {
         <div className="grid gap-8 md:grid-cols-2">
           {/* Eligibility */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiPackage className="h-6 w-6" />
             </div>
             <h2
@@ -104,7 +103,7 @@ const RefundPolicy = () => {
 
           {/* Refund Process */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiDollarSign className="h-6 w-6" />
             </div>
             <h2
@@ -120,7 +119,7 @@ const RefundPolicy = () => {
 
           {/* Exchange Policy */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiRefreshCw className="h-6 w-6" />
             </div>
             <h2
@@ -136,7 +135,7 @@ const RefundPolicy = () => {
 
           {/* Cancellations & Shipping */}
           <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#315C43]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#E59819]">
               <FiTruck className="h-6 w-6" />
             </div>
             <h2
@@ -152,7 +151,7 @@ const RefundPolicy = () => {
         </div>
 
         {/* Contact Support Section */}
-        <div className="mt-12 rounded-3xl bg-[#315C43] p-8 md:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+        <div className="mt-12 rounded-3xl bg-[#0E0F13] p-8 md:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
           <div className="space-y-2 text-center md:text-left">
             <div className="inline-flex items-center gap-2 text-emerald-200 text-sm font-semibold">
               <FiHelpCircle /> Need Assistance?
@@ -170,7 +169,7 @@ const RefundPolicy = () => {
 
           <a
             href="mailto:hello@beyondwaste.in"
-            className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-semibold text-[#315C43] transition hover:bg-emerald-50 shadow-md shrink-0"
+            className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-semibold text-[#E59819] transition hover:bg-emerald-50 shadow-md shrink-0"
           >
             <FiMail className="h-5 w-5" />
             hello@beyondwaste.in

@@ -7,7 +7,7 @@ const NotFound = () => {
       <div className="max-w-2xl text-center">
 
         <h1
-          className="text-[130px] font-bold leading-none text-[#315C43]"
+          className="text-[130px] font-bold leading-none text-[#E59819]"
           style={{ fontFamily: "Playfair Display" }}
         >
           404
@@ -29,7 +29,7 @@ const NotFound = () => {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-3 rounded-xl bg-[#315C43] px-8 py-4 font-semibold text-white"
+            className="inline-flex items-center gap-3 rounded-xl bg-[#0E0F13] px-8 py-4 font-semibold text-white"
           >
             <FiHome />
             Back Home

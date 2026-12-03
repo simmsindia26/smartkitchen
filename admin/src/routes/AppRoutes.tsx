@@ -76,6 +76,8 @@ import ReturnDetails from "../pages/returns/ReturnDetails";
 import ServiceBookings from "../pages/service/ServiceBooking";
 
 import Enquiries from "../pages/enquiries/Enquiries";
+import CouponManagement from "../pages/CouponManagement";
+import AnnouncementManagement from "../pages/AnnouncementManagement";
 const AppRoutes = () => {
   return (
     <Routes>
@@ -248,6 +250,20 @@ const AppRoutes = () => {
 <Route
   path="/enquiries"
   element={<Enquiries />}
+/>
+
+          {/* COUPONS & OFFERS */}
+          <Route
+            path="/coupons"
+            element={<CouponManagement />}
+          />
+
+
+
+
+          <Route
+  path="/admin/announcements"
+  element={<AnnouncementManagement />}
 />
           {/* ======================================================== */}
           {/* BLOG CATEGORIES */}
